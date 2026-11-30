@@ -1,0 +1,219 @@
+{
+  "date": "2026-11-30",
+  "cohort": "Split 0 grouped training-side development, four held-out folds, single field",
+  "source_points": {
+    "manifest_sha256": "958893f923a745220fac66f19656bcdbfb38996f70ef8044e1349619f4102e31",
+    "roles_sha256": "bbcd2e3b32006ce4d644e171700515f0fe236e0d0c9fa3901e94e04f642086a7",
+    "archived_predictions_sha256": "974cbf353703ba635868674081b75ccbca0be3663aab86462f808cbfd1afe723",
+    "code_commit": "72b8a8f",
+    "native_reader_sha256": "9bd4cb761d85cd43933c9139b29e2f8f1ca77df97a1b1ecc2f9645cd031f3b63",
+    "encoders_sha256": {
+      "uni": "6e077eda234bebc595868d918d3458d9dd32a050199b0ff04443b2f46a0a3b1e",
+      "conch": "40a9644b9ba0e83a74576e0a5e5f7313599fa9c9cdaf3c20f8a3e271b0e9ae7c"
+    },
+    "packages": {
+      "numpy": "1.26.4",
+      "scipy": "1.15.2",
+      "scikit-learn": "1.6.1",
+      "joblib": "1.6.0",
+      "timm": "1.0.15",
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124"
+    }
+  },
+  "training": {
+    "reconstruction_job": "5123005",
+    "fold_heads": [
+      {
+        "role": "fold-0",
+        "fit_fields": 3528,
+        "fit_groups": 35,
+        "checkpoint_sha256": "0fc78ad9c077d31175f4f58982d2b63a1b739ce7da0c2806519ac45f92fae813",
+        "rows": 1583,
+        "gate_changes": 0,
+        "final_changes": 0,
+        "conditional_type_changes": 0,
+        "max_gate_delta": 0.0,
+        "max_type_delta": 0.0
+      },
+      {
+        "role": "fold-1",
+        "fit_fields": 3804,
+        "fit_groups": 35,
+        "checkpoint_sha256": "5339ecee5987ce539e2cdf8e6211370e418f619f6f5c45695cd0fc7a7238a245",
+        "rows": 1307,
+        "gate_changes": 0,
+        "final_changes": 0,
+        "conditional_type_changes": 0,
+        "max_gate_delta": 0.0,
+        "max_type_delta": 0.0
+      },
+      {
+        "role": "fold-2",
+        "fit_fields": 4040,
+        "fit_groups": 37,
+        "checkpoint_sha256": "4d1d029736f3543474975c686b41356f321ed8e78d471525367748c3d348d51f",
+        "rows": 1071,
+        "gate_changes": 0,
+        "final_changes": 0,
+        "conditional_type_changes": 0,
+        "max_gate_delta": 0.0,
+        "max_type_delta": 0.0
+      },
+      {
+        "role": "fold-3",
+        "fit_fields": 3961,
+        "fit_groups": 34,
+        "checkpoint_sha256": "874be1dfe12e6e7f8849cf226859a14b2f5b09ab434fe72a263255252686109b",
+        "rows": 1150,
+        "gate_changes": 0,
+        "final_changes": 0,
+        "conditional_type_changes": 0,
+        "max_gate_delta": 0.0,
+        "max_type_delta": 0.0
+      }
+    ],
+    "separate_development_refit": {
+      "fit_fields": 5111,
+      "fit_groups": 47,
+      "checkpoint_sha256": "bb407cdff6c553230496a42e3bc39609d55e9ab7b7855519130778d47e092ad7",
+      "independent_evaluation": null
+    }
+  },
+  "raw_field_verification": [
+    {
+      "setting": "producer_gpus_batch32",
+      "raw_readers": {
+        "uni": {
+          "gpu": "NVIDIA A40",
+          "job": "5123003"
+        },
+        "conch": {
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "job": "5123004"
+        }
+      },
+      "raw_score_receipt_sha256": "0ac111019ce9739257b2ab9423c6ec4a052642c1a97d7050c1e63b05b730ed93",
+      "as_run_replay_script_sha256": "43da98195e21c75e705df151481952ffb354455e6b9fe2a83881b395b8bc84c6",
+      "rows": 5111,
+      "gate_changes": 0,
+      "final_changes": 0,
+      "conditional_type_changes": 0,
+      "max_gate_delta": 0.0,
+      "max_type_delta": 0.0,
+      "five_correct": 3571,
+      "binary_correct": 4774,
+      "magnifications": [
+        40,
+        100,
+        200,
+        400
+      ],
+      "all_routes_and_labels_match": true
+    },
+    {
+      "setting": "single_a100_batch32",
+      "raw_readers": {
+        "uni": {
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "job": "5123004"
+        },
+        "conch": {
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "job": "5123004"
+        }
+      },
+      "raw_score_receipt_sha256": "cd6d2e3cf96562aa288854c9f12209897395358c6bbe23b02efb03ea4bdf17e5",
+      "as_run_replay_script_sha256": "43da98195e21c75e705df151481952ffb354455e6b9fe2a83881b395b8bc84c6",
+      "rows": 5111,
+      "gate_changes": 0,
+      "final_changes": 0,
+      "conditional_type_changes": 0,
+      "max_gate_delta": 0.0019703416814594865,
+      "max_type_delta": 0.001961698139397311,
+      "five_correct": 3571,
+      "binary_correct": 4774,
+      "magnifications": [
+        40,
+        100,
+        200,
+        400
+      ],
+      "all_routes_and_labels_match": true
+    },
+    {
+      "setting": "single_a100_individual",
+      "raw_readers": {
+        "uni": {
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "job": "5123018"
+        },
+        "conch": {
+          "gpu": "NVIDIA A100-SXM4-80GB",
+          "job": "5123018"
+        }
+      },
+      "raw_score_receipt_sha256": "648a6d4e71f79480df41c63def714fba4c57083a4752026895bca16856bd7605",
+      "as_run_replay_script_sha256": "564a102eb38e579e6d9de2b2c85a440c590b131d523a1ad727896bcd4676720b",
+      "rows": 5111,
+      "gate_changes": 0,
+      "final_changes": 0,
+      "conditional_type_changes": 0,
+      "max_gate_delta": 0.0007517192481775736,
+      "max_type_delta": 0.0007088430250424826,
+      "five_correct": 3571,
+      "binary_correct": 4774,
+      "magnifications": [
+        40,
+        100,
+        200,
+        400
+      ],
+      "all_routes_and_labels_match": true
+    }
+  ],
+  "command_check": {
+    "job": "5123019",
+    "development_png_sha256_checked": 5111,
+    "different_fields_through_cli": 5,
+    "identical_after_renaming": true,
+    "all_records_follow_hard_route": true,
+    "checkpoint_sha256": "bb407cdff6c553230496a42e3bc39609d55e9ab7b7855519130778d47e092ad7",
+    "identical_pixels_at_different_batch_positions": {
+      "rows": 1,
+      "gate_changes": 0,
+      "final_changes": 0,
+      "conditional_type_changes": 0,
+      "max_gate_delta": 6.938893903907228e-18,
+      "max_type_delta": 0.0
+    },
+    "cached_vs_cli": {
+      "rows": 6,
+      "gate_changes": 0,
+      "final_changes": 0,
+      "conditional_type_changes": 0,
+      "max_gate_delta": 0.0003993940216799885,
+      "max_type_delta": 0.0006282385460712192
+    },
+    "source_sha256": {
+      "replay_native_hybrid.py": "b229c578fe3811154412993ecde78dda960bc5b579df631f1b5b88aa6830ae19",
+      "predict_native_hybrid.py": "3476c7ee29a7f91a4517be05aa341e50e1826f6b53305ba806f47de1ce93163c"
+    }
+  },
+  "review_packet": {
+    "fields": 40,
+    "stems": 10,
+    "sha256": "acdf8276b795076b0b8bdd84d5c61331b894e4fdd39bdea680363fcfacb73d5e",
+    "reviewer_response_received": false
+  },
+  "job_status": {
+    "5123003": "completed A40 raw UNI2-h",
+    "5123004": "completed A100 raw UNI2-h and CONCH",
+    "5123005": "completed exact reconstruction",
+    "5123006": "completed grouped replay comparison",
+    "5123017": "first CLI check failed by comparing raw floats at two different batch positions",
+    "5123018": "completed individual A100 forward pass for every field",
+    "5123019": "completed same-position rename check and measured different-position roundoff"
+  },
+  "repository_tests_passed": 559
+}

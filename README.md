@@ -23,6 +23,10 @@ UNI2-h tied a two-reader system for the highest five-category result on the inte
 
 Naming the cancer type was harder than recognizing malignancy. Of the 41 wrong five-category answers, 32 correctly identified the tissue as malignant and then named the wrong type. A wider crop added three correct ductal answers on validation. Lobular and papillary results stayed the same. The next step is a blinded review of the tissue fields and an evaluation with more independent rare cases. [Wider-image experiment](docs/BREAKHIS_WIDER_FIELD.md)
 
+## Single-photo UNI2-h + CONCH hybrid
+
+We also tested whether two pathology readers can classify **one microscope photo**. The hybrid decides benign or malignant first. For a malignant photo, it then chooses among ductal, lobular, mucinous and papillary carcinoma. On 5,111 photos from 47 specimen groups held out in turn across four development folds, it reached **69.87% five-category accuracy and 93.41% binary accuracy**. A raw-pixel replay reproduced every decision. Of 1,540 incorrect diagnoses, 1,203 came from identifying malignancy and naming the wrong subtype. A blinded review now covers all five categories. [Hybrid architecture and evidence](docs/BREAKHIS_NATIVE_HYBRID_READINESS.md)
+
 ## Other UNI2-h experiments
 
 The follow-up tested whether recognizing patterns in each original field before averaging would help. On the same validation cases it also scored 75.69% five-category accuracy, with 90.59% binary accuracy and lower macro F1 (0.4738). In a separate check holding out each of the 42 training groups in turn, the original / field-first five-category accuracies were 65.85% / 68.84% and the binary accuracies were 91.56% / 93.88%. The original shared classifier provides the historical reference. The joint targets are **above 90% five-category accuracy and above 95% benign/malignant accuracy from one checkpoint**. [Comparison, rare-type results and next step](docs/FIELD_HIERARCHY.md).

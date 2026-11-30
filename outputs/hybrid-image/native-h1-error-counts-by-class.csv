@@ -1,0 +1,6 @@
+true_label,fields,distinct_stems,pred_benign,pred_ductal,pred_lobular,pred_mucinous,pred_papillary,wrong_route,wrong_type_after_correct_malignant_route,false_benign_with_correct_subtype_argmax,false_benign_with_wrong_subtype_argmax,correct_with_perfect_router,correct_with_perfect_subtype_among_passed_malignancies
+benign,1209,9,1047,71,7,68,16,162,0,0,0,1209,1047
+ductal,2434,27,18,2207,61,108,40,18,209,7,11,2214,2416
+lobular,429,2,2,404,1,22,0,2,426,0,2,1,427
+mucinous,618,5,91,267,2,233,25,91,294,48,43,281,527
+papillary,421,4,64,213,8,53,83,64,274,50,14,133,357

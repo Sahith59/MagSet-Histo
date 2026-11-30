@@ -1,0 +1,8 @@
+scenario,fields,correct,accuracy_percent,target_correct,more_correct_needed
+observed_five_category,5111,3571,69.86891,4345,774
+perfect_router_fixed_four_way_argmax,5111,3838,75.092937,4345,507
+observed_router_perfect_subtype_on_passed_true_malignant,5111,4774,93.406378,4345,0
+correct_all_true_lobular_fields_other_predictions_fixed,5111,3999,78.243005,4345,346
+perfect_router_and_correct_all_true_lobular_fields,5111,4266,83.467032,4345,79
+observed_binary_for_strictly_above_96_percent,5111,4774,93.406378,4907,133
+observed_binary_for_strictly_above_97_percent,5111,4774,93.406378,4958,184

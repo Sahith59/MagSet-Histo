@@ -1,0 +1,67 @@
+{
+  "source_predictions_sha256": "974cbf353703ba635868674081b75ccbca0be3663aab86462f808cbfd1afe723",
+  "fields": 5111,
+  "method": "True-label oracle with separate per-field UNI weights in [0,1] for binary and four-way probabilities",
+  "threshold": 0.5,
+  "subtype_tie_tolerance": 1e-12,
+  "h1_observed_exact": 3571,
+  "h1_observed_binary": 4774,
+  "upper_bound_exact": 3881,
+  "upper_bound_exact_percent": 75.93425944042262,
+  "upper_bound_binary": 4881,
+  "upper_bound_binary_percent": 95.49990217178635,
+  "gap_to_85_percent_exact": 464,
+  "gap_to_above_96_percent_binary": 26,
+  "gap_to_above_97_percent_binary": 77,
+  "true_malignant_fields": 3902,
+  "subtype_feasible_true_malignant": 2865,
+  "interior_only_subtype_feasible": 4,
+  "interior_only_subtype_and_route_feasible": 4,
+  "perfect_gate_and_oracle_subtype_blend_exact": 4074,
+  "impossible_router_only": 193,
+  "impossible_typer_only": 1000,
+  "impossible_both": 37,
+  "by_true_category": {
+    "benign": {
+      "fields": 1209,
+      "h1_exact": 1047,
+      "gate_feasible": 1097,
+      "exact_feasible": 1097,
+      "interior_only_subtype_feasible": 0
+    },
+    "ductal": {
+      "fields": 2434,
+      "h1_exact": 2207,
+      "gate_feasible": 2429,
+      "exact_feasible": 2293,
+      "interior_only_subtype_feasible": 3
+    },
+    "lobular": {
+      "fields": 429,
+      "h1_exact": 1,
+      "gate_feasible": 429,
+      "exact_feasible": 10,
+      "interior_only_subtype_feasible": 0
+    },
+    "mucinous": {
+      "fields": 618,
+      "h1_exact": 233,
+      "gate_feasible": 547,
+      "exact_feasible": 328,
+      "interior_only_subtype_feasible": 1
+    },
+    "papillary": {
+      "fields": 421,
+      "h1_exact": 83,
+      "gate_feasible": 379,
+      "exact_feasible": 153,
+      "interior_only_subtype_feasible": 0
+    }
+  },
+  "checks": {
+    "two_independent_subtype_feasibility_masks_agree": true,
+    "h1_success_is_contained": true,
+    "closest_optimal_subtype_margin_to_zero": 7.034505422565118e-05,
+    "closest_binary_endpoint_to_threshold": 6.0388931422683534e-05
+  }
+}
