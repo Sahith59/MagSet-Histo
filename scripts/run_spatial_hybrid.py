@@ -10,7 +10,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-from magset.image_hybrid import NativeHeads, balanced_folds, dual_predictions, linked_groups, measure
+from magset.image_hybrid import balanced_folds, linked_groups, measure
+from magset.native_hybrid import NativeHybrid
 from magset.spatial_hybrid import fit_spatial, predict_spatial
 from run_breakhis_image_hybrid import LABELS, MANIFEST_SHA256, file_hash, load_cache, original_controls
 
@@ -109,13 +110,20 @@ def trainer(args):
         diagnostics[name]={"elapsed_sec":time.monotonic()-start,"sha256":file_hash(weights),
                            **{stage:model[stage]["fit"] for stage in ("gate","subtype")}}
     if pilot:
-        readers=[]
-        for x in (center_u,center_c):
-            h=NativeHeads.fit(x[fit],y[fit],groups[fit],rows.magnification.to_numpy()[fit],False)
-            readers.append(h.predict(x[held]))
-        raw=dual_predictions(*readers)
-        for name,prior in (("native_h1","hybrid_linear"),("native_uni","uni_linear")):
-            predictions[name]=(*raw[prior],np.full(len(held),0.5))
+        model = NativeHybrid.fit(center_u[fit], center_c[fit], y[fit], groups[fit],
+                                 rows.magnification.to_numpy()[fit],
+                                 {"role": f"fold-{k}", "manifest_sha256": MANIFEST_SHA256,
+                                  "train_fields": len(fit), "train_groups": len(np.unique(groups[fit]))})
+        weights = out / "native_h1.joblib"
+        model.save(weights)
+        reloaded = NativeHybrid.load(weights)
+        pm, ps = reloaded.predict(center_u[held], center_c[held])
+        for actual, expected in zip((pm, ps), model.predict(center_u[held], center_c[held])):
+            np.testing.assert_array_equal(actual, expected)
+        uni_gate, uni_types = reloaded.uni.predict(center_u[held])
+        predictions["native_h1"] = (pm, ps, np.full(len(held), 0.5))
+        predictions["native_uni"] = (uni_gate, uni_types["linear"], np.full(len(held), 0.5))
+        diagnostics["native_h1"] = {"sha256": file_hash(weights), **model.training}
     else:
         projected=load_cache(args.previous/"outputs/cache/conch.npz",paths)
         predictions.update(original_controls(args.previous,rows,center_u,projected,groups,y,fit,held,k,out))
