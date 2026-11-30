@@ -1,0 +1,5 @@
+decision,weighting,fields,raw_cases,conservative_stems,mixed_cases_quarantined,mixed_fields_quarantined,cases_missing_a_zoom,exact_correct,binary_correct,denominator,exact_percent,binary_percent
+single_field,uniform_field,5111,53,47,0,0,0,3571,4774,5111,69.868910,93.406378
+single_field,uniform_case_then_field,5111,53,47,0,0,0,,,,71.552575,92.289669
+single_field,uniform_case_then_zoom_then_field,5111,53,47,0,0,0,,,,71.486545,92.216935
+pooled_probabilities,uniform_case_then_zoom,5111,53,47,0,0,0,40,51,53,75.471698,96.226415
