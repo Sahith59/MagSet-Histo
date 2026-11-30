@@ -8,10 +8,6 @@ import pandas as pd
 from PIL import Image
 import torch
 from torch.utils.data import DataLoader, Dataset
-from torchvision import transforms as T
-
-from conch.open_clip_custom import create_model_from_pretrained
-import timm
 
 
 def select_view(image, view):
@@ -48,6 +44,10 @@ def digest(path):
 
 
 def main():
+    from torchvision import transforms as T
+    from conch.open_clip_custom import create_model_from_pretrained
+    import timm
+
     parser=argparse.ArgumentParser()
     for arg in ("manifest","raw-root","official-conch","out"):
         parser.add_argument("--"+arg,type=Path,required=True)
