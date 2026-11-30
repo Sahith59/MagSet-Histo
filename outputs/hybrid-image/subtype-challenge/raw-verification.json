@@ -1,0 +1,77 @@
+{
+  "fields": 72,
+  "per_class_and_zoom": [
+    [
+      4,
+      4,
+      4,
+      4
+    ],
+    [
+      4,
+      4,
+      4,
+      4
+    ],
+    [
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      4,
+      4,
+      4,
+      4
+    ],
+    [
+      4,
+      4,
+      4,
+      4
+    ]
+  ],
+  "job": "5127698",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "source_sha256": "996a5dd147ebd777c9f2b3aa13918c896efd6788fa08c6c4bce73318687eef76",
+  "sample_indices_sha256": "3f0d2d57e004c0185b17c7a778399b9e6fc0b0a2a890eb3bc4e6b5e843f3f443",
+  "joint_methods": {
+    "native_h1": {
+      "gate_changes": 0,
+      "conditional_changes": 0,
+      "five_changes": 0,
+      "max_gate_delta": 0.0002756649518041998,
+      "max_subtype_delta": 0.000596506262704688
+    },
+    "center_svm_joint": {
+      "gate_changes": 0,
+      "conditional_changes": 0,
+      "five_changes": 0,
+      "max_gate_delta": 0.0002756649518041998,
+      "max_subtype_delta": 3.439536753885308e-05
+    },
+    "retrieval_joint": {
+      "gate_changes": 0,
+      "conditional_changes": 0,
+      "five_changes": 0,
+      "max_gate_delta": 0.0002756649518041998,
+      "max_subtype_delta": 0.00014428965813362282
+    },
+    "texture_svm_joint": {
+      "gate_changes": 0,
+      "conditional_changes": 0,
+      "five_changes": 0,
+      "max_gate_delta": 0.0002756649518041998,
+      "max_subtype_delta": 1.4681045874126442e-05
+    },
+    "center_full_joint": {
+      "gate_changes": 0,
+      "conditional_changes": 0,
+      "five_changes": 0,
+      "max_gate_delta": 6.715040783278337e-05,
+      "max_subtype_delta": 3.439536753885308e-05
+    }
+  },
+  "all_emitted_labels_reproduced": true
+}

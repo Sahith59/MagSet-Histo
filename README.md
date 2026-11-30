@@ -25,6 +25,8 @@ Naming the cancer type was harder than recognizing malignancy. Of the 41 wrong f
 
 ## Single-photo UNI2-h + CONCH hybrid
 
+In the latest four-fold comparison, the highest single-photo score came from a two-step UNI2-h-only classifier at **71.16% five-category and 93.99% binary**. The highest new two-reader accuracy was **70.44% five-category**, with reduced recall for several rare cancers. Neither it nor the three other hybrids qualified to replace the original. A matched case-level comparison also explains the historical 82.92% result. [New trials and model comparison](docs/BREAKHIS_SUBTYPE_CHALLENGE_RESULTS.md)
+
 We also tested whether two pathology readers can classify **one microscope photo**. The hybrid decides benign or malignant first. For a malignant photo, it then chooses among ductal, lobular, mucinous and papillary carcinoma. On 5,111 photos from 47 specimen groups held out in turn across four development folds, it reached **69.87% five-category accuracy and 93.41% binary accuracy**. A raw-pixel replay reproduced every decision. Of 1,540 incorrect diagnoses, 1,203 came from identifying malignancy and naming the wrong subtype. A blinded review now covers all five categories. [Hybrid architecture and evidence](docs/BREAKHIS_NATIVE_HYBRID_READINESS.md)
 
 ## Other UNI2-h experiments

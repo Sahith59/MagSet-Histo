@@ -1,0 +1,22 @@
+{
+  "role": "optional UNI2-h-only comparison fitted on all eligible development fields; future-case accuracy unmeasured",
+  "scored_fourfold_control": "3637/5111 exact, 4804/5111 binary",
+  "training_fields": 5111,
+  "training_groups": 47,
+  "malignant_training_fields": 3902,
+  "malignant_training_groups": 38,
+  "job": "5127721",
+  "checkpoint_sha256": "b5b54e620219e7d9505cd19fb20426e57cc64492889895f423d47b391f073505",
+  "fit_receipt_sha256": "9914bc006114394a7171736ef70f74aa9fc28ea4dd4325ade9de17564dfbde49",
+  "engineering_replay": {
+    "source": "eight fitting fields, two smallest path hashes per magnification; singleton PNG inference",
+    "fields": 8,
+    "sample_indices_sha256": "d0d69ffe795c6a6ee4a8b34d76e41fff26a443c828b320ffe622aacc6fc2e56c",
+    "gate_changes": 0,
+    "five_changes": 0,
+    "conditional_changes": 0,
+    "max_gate_delta": 5.514864156752619e-05,
+    "max_subtype_delta": 3.394546838464407e-05,
+    "checkpoint_reload_max_score_delta": 0.0
+  }
+}

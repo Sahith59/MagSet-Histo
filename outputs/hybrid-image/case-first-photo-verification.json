@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "photo_labels_replayed": 5111,
+  "case_mask_labels_replayed": 795,
+  "train_normalizers_rebuilt": 4,
+  "numpy_max_abs_logit_difference": 1.8844582125865372e-06,
+  "h1_pooling_decisions_rebuilt": 795,
+  "score_rows_verified": 8,
+  "job": "5127699",
+  "result_sha256": "0a237e4bd566317e334a6b54f056fab412f57fdf9bbcd7196d739e764f09395f"
+}

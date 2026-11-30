@@ -1,0 +1,697 @@
+{
+  "scope": "Four fixed held development folds; one decision per photo",
+  "fields": 5111,
+  "linked_groups": 47,
+  "qualified_joint_method": null,
+  "control_and_joint_opportunities": [
+    "native_h1",
+    "center_svm_joint",
+    "center_svm_uni",
+    "center_svm_conch",
+    "retrieval_joint",
+    "retrieval_uni",
+    "retrieval_conch",
+    "texture_svm_joint",
+    "texture_svm_uni",
+    "texture_svm_conch",
+    "center_full_joint",
+    "center_full_uni",
+    "center_full_conch"
+  ],
+  "registered_decision_receipt_sha256": "1f40e2b4f50c33c82ea1d895866adc46842fa85e880ada6426acec648ccee0c0",
+  "registered_checks": {
+    "center_svm_joint": {
+      "eligible": false,
+      "best_single": "center_svm_uni",
+      "checks": {
+        "five_at_least_one_point_above_h1": false,
+        "five_above_best_single": false,
+        "macro_f1_at_least_best_single": false,
+        "macro_f1_at_least_h1": false,
+        "binary_at_least_h1": true,
+        "malignant_recall_at_least_h1": true,
+        "five_gain_in_two_or_more_folds": true,
+        "nonnegative_equal_stem_five_change": true
+      },
+      "five_net_correct_vs_h1": 25,
+      "fold_net_correct_vs_h1": [
+        36,
+        -40,
+        38,
+        -9
+      ],
+      "equal_stem_five_delta_points_vs_h1": 0.8118586265374617
+    },
+    "retrieval_joint": {
+      "eligible": false,
+      "best_single": "retrieval_uni",
+      "checks": {
+        "five_at_least_one_point_above_h1": false,
+        "five_above_best_single": false,
+        "macro_f1_at_least_best_single": true,
+        "macro_f1_at_least_h1": true,
+        "binary_at_least_h1": true,
+        "malignant_recall_at_least_h1": true,
+        "five_gain_in_two_or_more_folds": false,
+        "nonnegative_equal_stem_five_change": false
+      },
+      "five_net_correct_vs_h1": -768,
+      "fold_net_correct_vs_h1": [
+        -38,
+        -223,
+        -271,
+        -236
+      ],
+      "equal_stem_five_delta_points_vs_h1": -23.08101143409629
+    },
+    "texture_svm_joint": {
+      "eligible": false,
+      "best_single": "texture_svm_uni",
+      "checks": {
+        "five_at_least_one_point_above_h1": false,
+        "five_above_best_single": false,
+        "macro_f1_at_least_best_single": false,
+        "macro_f1_at_least_h1": false,
+        "binary_at_least_h1": true,
+        "malignant_recall_at_least_h1": true,
+        "five_gain_in_two_or_more_folds": true,
+        "nonnegative_equal_stem_five_change": true
+      },
+      "five_net_correct_vs_h1": 29,
+      "fold_net_correct_vs_h1": [
+        42,
+        -41,
+        31,
+        -3
+      ],
+      "equal_stem_five_delta_points_vs_h1": 0.9861122843017588
+    },
+    "center_full_joint": {
+      "eligible": false,
+      "best_single": "center_full_uni",
+      "checks": {
+        "five_at_least_one_point_above_h1": false,
+        "five_above_best_single": false,
+        "macro_f1_at_least_best_single": false,
+        "macro_f1_at_least_h1": false,
+        "binary_at_least_h1": true,
+        "malignant_recall_at_least_h1": true,
+        "five_gain_in_two_or_more_folds": true,
+        "nonnegative_equal_stem_five_change": true
+      },
+      "five_net_correct_vs_h1": 18,
+      "fold_net_correct_vs_h1": [
+        51,
+        -48,
+        39,
+        -24
+      ],
+      "equal_stem_five_delta_points_vs_h1": 0.7399653571316076
+    }
+  },
+  "role_sizes": {
+    "outer_split": 0,
+    "protocol": "pilot",
+    "folds": {
+      "0": {
+        "train_rows": 3528,
+        "eval_rows": 1583,
+        "train_components": 35,
+        "eval_components": 12,
+        "eval_support": [
+          309,
+          628,
+          326,
+          178,
+          142
+        ]
+      },
+      "1": {
+        "train_rows": 3804,
+        "eval_rows": 1307,
+        "train_components": 35,
+        "eval_components": 12,
+        "eval_support": [
+          302,
+          615,
+          103,
+          160,
+          127
+        ]
+      },
+      "2": {
+        "train_rows": 4040,
+        "eval_rows": 1071,
+        "train_components": 37,
+        "eval_components": 10,
+        "eval_support": [
+          278,
+          577,
+          0,
+          126,
+          90
+        ]
+      },
+      "3": {
+        "train_rows": 3961,
+        "eval_rows": 1150,
+        "train_components": 34,
+        "eval_components": 13,
+        "eval_support": [
+          320,
+          614,
+          0,
+          154,
+          62
+        ]
+      }
+    }
+  },
+  "confusion_matrices_true_rows": {
+    "native_h1": [
+      [
+        1047,
+        71,
+        7,
+        68,
+        16
+      ],
+      [
+        18,
+        2207,
+        61,
+        108,
+        40
+      ],
+      [
+        2,
+        404,
+        1,
+        22,
+        0
+      ],
+      [
+        91,
+        267,
+        2,
+        233,
+        25
+      ],
+      [
+        64,
+        213,
+        8,
+        53,
+        83
+      ]
+    ],
+    "center_svm_joint": [
+      [
+        1047,
+        103,
+        4,
+        43,
+        12
+      ],
+      [
+        18,
+        2308,
+        34,
+        64,
+        10
+      ],
+      [
+        2,
+        417,
+        0,
+        10,
+        0
+      ],
+      [
+        91,
+        338,
+        2,
+        177,
+        10
+      ],
+      [
+        64,
+        244,
+        4,
+        45,
+        64
+      ]
+    ],
+    "center_svm_uni": [
+      [
+        1047,
+        90,
+        4,
+        55,
+        13
+      ],
+      [
+        18,
+        2324,
+        23,
+        60,
+        9
+      ],
+      [
+        2,
+        415,
+        2,
+        9,
+        1
+      ],
+      [
+        91,
+        314,
+        0,
+        198,
+        15
+      ],
+      [
+        64,
+        236,
+        2,
+        62,
+        57
+      ]
+    ],
+    "center_svm_conch": [
+      [
+        1047,
+        103,
+        11,
+        40,
+        8
+      ],
+      [
+        18,
+        2168,
+        72,
+        114,
+        62
+      ],
+      [
+        2,
+        407,
+        0,
+        17,
+        3
+      ],
+      [
+        91,
+        336,
+        10,
+        160,
+        21
+      ],
+      [
+        64,
+        250,
+        6,
+        42,
+        59
+      ]
+    ],
+    "retrieval_joint": [
+      [
+        1047,
+        5,
+        86,
+        47,
+        24
+      ],
+      [
+        18,
+        1102,
+        927,
+        264,
+        123
+      ],
+      [
+        2,
+        67,
+        304,
+        51,
+        5
+      ],
+      [
+        91,
+        76,
+        193,
+        182,
+        76
+      ],
+      [
+        64,
+        16,
+        116,
+        57,
+        168
+      ]
+    ],
+    "retrieval_uni": [
+      [
+        1047,
+        19,
+        65,
+        52,
+        26
+      ],
+      [
+        18,
+        1204,
+        865,
+        263,
+        84
+      ],
+      [
+        2,
+        142,
+        200,
+        81,
+        4
+      ],
+      [
+        91,
+        77,
+        181,
+        205,
+        64
+      ],
+      [
+        64,
+        18,
+        129,
+        63,
+        147
+      ]
+    ],
+    "retrieval_conch": [
+      [
+        1047,
+        8,
+        88,
+        42,
+        24
+      ],
+      [
+        18,
+        969,
+        940,
+        285,
+        222
+      ],
+      [
+        2,
+        59,
+        308,
+        53,
+        7
+      ],
+      [
+        91,
+        70,
+        208,
+        147,
+        102
+      ],
+      [
+        64,
+        21,
+        112,
+        66,
+        158
+      ]
+    ],
+    "texture_svm_joint": [
+      [
+        1047,
+        97,
+        4,
+        54,
+        7
+      ],
+      [
+        18,
+        2314,
+        26,
+        61,
+        15
+      ],
+      [
+        2,
+        422,
+        0,
+        5,
+        0
+      ],
+      [
+        91,
+        337,
+        1,
+        177,
+        12
+      ],
+      [
+        64,
+        251,
+        1,
+        43,
+        62
+      ]
+    ],
+    "texture_svm_uni": [
+      [
+        1047,
+        101,
+        3,
+        46,
+        12
+      ],
+      [
+        18,
+        2336,
+        19,
+        53,
+        8
+      ],
+      [
+        2,
+        420,
+        0,
+        7,
+        0
+      ],
+      [
+        91,
+        329,
+        1,
+        178,
+        19
+      ],
+      [
+        64,
+        232,
+        1,
+        62,
+        62
+      ]
+    ],
+    "texture_svm_conch": [
+      [
+        1047,
+        98,
+        5,
+        53,
+        6
+      ],
+      [
+        18,
+        2228,
+        53,
+        84,
+        51
+      ],
+      [
+        2,
+        418,
+        0,
+        9,
+        0
+      ],
+      [
+        91,
+        352,
+        6,
+        156,
+        13
+      ],
+      [
+        64,
+        271,
+        2,
+        30,
+        54
+      ]
+    ],
+    "center_full_joint": [
+      [
+        1016,
+        110,
+        3,
+        64,
+        16
+      ],
+      [
+        5,
+        2317,
+        37,
+        65,
+        10
+      ],
+      [
+        0,
+        419,
+        0,
+        10,
+        0
+      ],
+      [
+        73,
+        347,
+        2,
+        186,
+        10
+      ],
+      [
+        59,
+        243,
+        3,
+        46,
+        70
+      ]
+    ],
+    "center_full_uni": [
+      [
+        1012,
+        99,
+        4,
+        76,
+        18
+      ],
+      [
+        13,
+        2327,
+        24,
+        61,
+        9
+      ],
+      [
+        1,
+        416,
+        2,
+        9,
+        1
+      ],
+      [
+        61,
+        331,
+        0,
+        211,
+        15
+      ],
+      [
+        35,
+        236,
+        2,
+        63,
+        85
+      ]
+    ],
+    "center_full_conch": [
+      [
+        934,
+        168,
+        16,
+        59,
+        32
+      ],
+      [
+        38,
+        2151,
+        76,
+        112,
+        57
+      ],
+      [
+        9,
+        403,
+        0,
+        14,
+        3
+      ],
+      [
+        96,
+        338,
+        10,
+        155,
+        19
+      ],
+      [
+        90,
+        226,
+        6,
+        40,
+        59
+      ]
+    ]
+  },
+  "class_order": [
+    "benign",
+    "ductal",
+    "lobular",
+    "mucinous",
+    "papillary"
+  ],
+  "retrieval_lobular_calls": 1626,
+  "retrieval_lobular_correct": 304,
+  "lobular_stems_sorted_by_size": [
+    {
+      "fields": 103,
+      "retrieval_correct": 53,
+      "h1_correct": 0
+    },
+    {
+      "fields": 326,
+      "retrieval_correct": 251,
+      "h1_correct": 1
+    }
+  ],
+  "hindsight_correct_if_any_of_reference_or_four_joint_final_labels_is_correct": 4234,
+  "new_original_test_predictions": 0,
+  "highest_exact_control": "center_full_uni",
+  "five_highest_control_vs_h1": {
+    "net": 66,
+    "gain": 189,
+    "loss": 123,
+    "delta_points": 1.2913324202700058,
+    "descriptive_paired_stem_95pct_points": [
+      -1.1262651970075748,
+      4.0377558973380125
+    ]
+  },
+  "binary_highest_control_vs_h1": {
+    "net": 30,
+    "gain": 76,
+    "loss": 46,
+    "delta_points": 0.5869692819409118,
+    "descriptive_paired_stem_95pct_points": [
+      -0.7938400374117414,
+      2.2746998638044893
+    ]
+  }
+}
