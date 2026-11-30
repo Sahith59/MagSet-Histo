@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-30",
+  "task": "single-field dual-step BreakHis",
+  "reference_cohort": "source split 0 training side after conservative group removal",
+  "development_fields": 5111,
+  "development_stems": 47,
+  "original_files": 7909,
+  "distinct_decoded_rgb": 7784,
+  "new_outer_split_fits": 0,
+  "verified_cluster_tasks": 22,
+  "receipts": {
+    "center": {
+      "verified": true,
+      "images": 5111,
+      "predictions_sha256": "fd939d6f13c2a39a1be46a194fa695ef98578af3a494113eeb84f3ba0e1947f3",
+      "role_sha256": "37280ec39a3f3f38853cc4e8f64996190cd80a9c0b8ac127c46ff3cacfe08e3b",
+      "methods": [
+        "conch_landmark",
+        "conch_linear",
+        "hybrid_landmark",
+        "hybrid_linear",
+        "uni_gate_hybrid_landmark",
+        "uni_gate_hybrid_linear",
+        "uni_landmark",
+        "uni_linear"
+      ],
+      "qualified_for_outer": false,
+      "verification_sha256": "4250a26cb803c1f76b7cce6d7bbc0fd03b7d18a4cd5a1b624ea00cf4529c224d"
+    },
+    "spatial": {
+      "verified": true,
+      "images": 5111,
+      "predictions_sha256": "974cbf353703ba635868674081b75ccbca0be3663aab86462f808cbfd1afe723",
+      "role_sha256": "bbcd2e3b32006ce4d644e171700515f0fe236e0d0c9fa3901e94e04f642086a7",
+      "methods": [
+        "center_joint",
+        "context_joint",
+        "native_h1",
+        "native_uni",
+        "spatial_conch",
+        "spatial_joint",
+        "spatial_uni"
+      ],
+      "qualified_for_outer": false,
+      "verification_sha256": "3c1e2d666817c9c5e806a1c3c8c3a523ca810d470fd1b7f6b126080a87fb4d21"
+    },
+    "breast_specific": {
+      "verified": true,
+      "images": 5111,
+      "predictions_sha256": "7f541da92b79856cd950b47604e456ce599e9e3c5ad7c67fe2c3401d21d46e2e",
+      "role_sha256": "303731ed3bd3a7e27d0f51c997c4713316c1c24561611faf025a66f13a744adc",
+      "methods": [
+        "breast_joint",
+        "breast_only",
+        "breast_uni"
+      ],
+      "qualified_for_outer": false,
+      "verification_sha256": "1259ff9b8c7082aa9891a7285b667e3702f3c14d69141ac7643bf992e3fbd9ce"
+    }
+  },
+  "brfound_reference_probe": {
+    "accepted": true,
+    "cpu_reference": 1.4300961608926244e-05
+  },
+  "supplemental_notebook_refits": {
+    "folds": 4,
+    "same_pilot_roles_replayed": true,
+    "metrics_recounted": true,
+    "scorecard_sha256": "1d924451454b753308217b6af76d564e19f821db61bf8658c52c7f4f89e93f78"
+  },
+  "local_regression_suite": {
+    "tests": 556,
+    "passed": true,
+    "new_hybrid_regression_tests": 4
+  }
+}

@@ -1,0 +1,8 @@
+ablation,diff_mean,p_corrected_t,p_wilcoxon
+dual-step vs single-pass (CONCH linear),-0.99,0.097,0.0039
+dual-step vs single-pass (Lang XGB),1.02,0.1928,0.0371
+"4 benign prototypes vs 1 (zero-shot, benign recall)",12.22,0.0426,0.002
+knowledge vs class-name prompts (zero-shot),5.1,0.1557,0.0098
+"4 benign prototypes vs 1 (trained, benign recall)",1.55,0.2039,0.0098
+anchor penalty vs none (LC recall),-0.98,0.6377,0.2754
++ 8-way auxiliary loss,1.19,0.0751,0.0059

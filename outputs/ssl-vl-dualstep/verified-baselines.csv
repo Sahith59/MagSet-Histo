@@ -1,0 +1,5 @@
+method,splits,image_five_mean_pct,image_five_split_sd_pct,image_binary_mean_pct,image_binary_split_sd_pct,image_macro_f1_mean_pct,case_five_pooled_pct,case_binary_pooled_pct,case_identifier_label_events
+uni2_linear,10,69.1964,3.0356,93.7764,2.0478,51.4670,73.6170,95.7447,235
+uni2_mlp,10,68.8340,3.1329,92.9177,2.5700,49.5398,71.0638,93.1915,235
+lang_xgb_single5,10,62.0519,4.2791,83.8048,2.2438,35.9243,66.8085,89.3617,235
+lang_xgb_dual,10,60.3268,4.4695,84.0607,2.8881,35.3200,67.2340,89.3617,235
