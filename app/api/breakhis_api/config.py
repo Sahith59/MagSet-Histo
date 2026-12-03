@@ -4,14 +4,15 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-MODEL_IDS = ("uni2h", "uni2h-conch")
+MODEL_IDS = ("uni2h-conch",)
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MIN_SIDE = 32
 PREVIEW_LONG_SIDE = 1024
 RESULT_TTL_SECONDS = 30 * 60
 MAX_STORED_RESULTS = 64
-FRONTEND_ORIGIN = "http://localhost:3000"
+# The web app on this machine, under either loopback name.
+FRONTEND_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 DISCLAIMER = "Research use only. Not a medical device."
 
 

@@ -9,7 +9,8 @@ import { Segmented } from "@/components/ui/segmented";
 import type { Heatmap, ModelCard, PredictResult } from "@/lib/api";
 import { heatmapGradientCss } from "@/lib/colormap";
 import { cropNote } from "@/lib/decision";
-import { methodName, TARGET_NAMES } from "@/lib/labels";
+import { cropPlacement, viewRegion } from "@/lib/heatmap";
+import { methodName, STEP1_TARGETS, TARGET_NAMES } from "@/lib/labels";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { useWorkspace } from "@/lib/store/workspace";
 import { HeatmapLayer } from "./heatmap-layer";
@@ -19,9 +20,9 @@ import { ZoomPanStage } from "./zoom-pan-stage";
 const LEGEND_GRADIENT = heatmapGradientCss();
 
 function pickMaps(result: PredictResult) {
-  const malignant = result.heatmaps.find((h) => h.target === "malignant") ?? null;
-  const subtype = result.heatmaps.find((h) => h.target !== "malignant") ?? null;
-  return { malignant, subtype };
+  const step1 = result.heatmaps.find((h) => STEP1_TARGETS.includes(h.target)) ?? null;
+  const subtype = result.heatmaps.find((h) => !STEP1_TARGETS.includes(h.target)) ?? null;
+  return { step1, subtype };
 }
 
 function subtypeOptionLabel(result: PredictResult, map: Heatmap | null): string {
@@ -31,8 +32,8 @@ function subtypeOptionLabel(result: PredictResult, map: Heatmap | null): string 
 }
 
 function Legend({ map, result, card }: { map: Heatmap; result: PredictResult; card: ModelCard | undefined }) {
-  const target = map.target === "malignant" ? "malignant" : TARGET_NAMES[map.target].toLowerCase();
-  const referenceOnly = map.target !== "malignant" && !result.step2.applied;
+  const target = TARGET_NAMES[map.target].toLowerCase();
+  const referenceOnly = !STEP1_TARGETS.includes(map.target) && !result.step2.applied;
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
       <div className="flex shrink-0 flex-col gap-1.5">
@@ -42,7 +43,7 @@ function Legend({ map, result, card }: { map: Heatmap; result: PredictResult; ca
           style={{ background: LEGEND_GRADIENT }}
         />
         <span aria-hidden="true" className="tabular relative h-4 text-[12px] text-ink-3">
-          {[0, 0.2, 0.5, 1].map((tick) => (
+          {[0, 0.5, 1].map((tick) => (
             <span
               key={tick}
               className={tick === 0 ? "absolute left-0" : tick === 1 ? "absolute right-0" : "absolute -translate-x-1/2"}
@@ -54,9 +55,10 @@ function Legend({ map, result, card }: { map: Heatmap; result: PredictResult; ca
         </span>
       </div>
       <p className="min-w-[16rem] flex-1 text-cap text-ink-2">
-        {methodName(map.method)} attribution toward <strong className="font-semibold text-ink">{target}</strong>, 0 to 1;
-        below 0.2 is left clear. {referenceOnly ? "Step 2 did not run, so this map is for reference only. " : ""}
-        Brighter areas raised the score more. It shows where the model drew evidence, not an outline of tumour.
+        {methodName(map.method)} for the <strong className="font-semibold text-ink">{target}</strong> answer: red areas
+        raised that score most, blue areas least (scaled 0 to 1 within this photo).{" "}
+        {referenceOnly ? "Step 2 did not run, so this map is for reference only. " : ""}
+        It shows where the model drew evidence, not an outline of tumour.
         {cropNote(result.warnings, card) ? ` ${cropNote(result.warnings, card)}` : ""}
       </p>
     </div>
@@ -72,13 +74,17 @@ export function ResultViewer({ result, card }: { result: PredictResult; card?: M
   const aspect = result.image.width / result.image.height;
   const maps = pickMaps(result);
   const active =
-    viewer.map === "subtype" ? (maps.subtype ?? maps.malignant) : (maps.malignant ?? maps.subtype);
+    viewer.map === "subtype" ? (maps.subtype ?? maps.step1) : (maps.step1 ?? maps.subtype);
   const split = viewer.layout === "split" && active !== null;
+  // Like standard Grad-CAM figures, show the part of the photo the model read, with the map edge to edge.
+  const region = viewRegion(active);
+  const viewAspect = (aspect * (region[2] - region[0])) / (region[3] - region[1]);
   const subtypeName = maps.subtype ? TARGET_NAMES[maps.subtype.target].toLowerCase() : "subtype";
+  const step1Name = maps.step1 ? TARGET_NAMES[maps.step1.target].toLowerCase() : result.step1.label;
 
   function renderPane(pane: "photo" | "overlay") {
     return (
-      <>
+      <div className="absolute" style={cropPlacement(region)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- preview is a data URL returned by the API */}
         <img
           src={result.image.preview}
@@ -99,7 +105,7 @@ export function ResultViewer({ result, card }: { result: PredictResult; card?: M
             </motion.div>
           </AnimatePresence>
         ) : null}
-      </>
+      </div>
     );
   }
 
@@ -113,9 +119,9 @@ export function ResultViewer({ result, card }: { result: PredictResult; card?: M
               size="sm"
               hint={
                 <Hint label="About the heatmap target">
-                  <strong>Step 1</strong> shows the evidence behind P(malignant). <strong>Step 2</strong> shows the
-                  evidence for the {subtypeName} score. When step 1 says benign, step 2 does not run and its map is for
-                  reference only.
+                  <strong>Step 1</strong> shows the evidence for the step-1 answer ({step1Name}). <strong>Step 2</strong>{" "}
+                  shows the evidence for the {subtypeName} score. When step 1 says benign, step 2 does not run and its map
+                  is for reference only.
                 </Hint>
               }
               value={active === maps.subtype ? "subtype" : "malignant"}
@@ -123,9 +129,9 @@ export function ResultViewer({ result, card }: { result: PredictResult; card?: M
               options={[
                 {
                   value: "malignant",
-                  label: "Step 1: malignant",
-                  disabled: !maps.malignant,
-                  description: "Evidence for P(malignant).",
+                  label: `Step 1: ${step1Name}`,
+                  disabled: !maps.step1,
+                  description: `Evidence for the ${step1Name} answer.`,
                 },
                 {
                   value: "subtype",
@@ -170,7 +176,7 @@ export function ResultViewer({ result, card }: { result: PredictResult; card?: M
         )}
       </div>
       <div className="relative px-3">
-        <ZoomPanStage aspect={aspect} zoom={zoom} split={split} renderPane={renderPane} className="overflow-hidden rounded-[14px]" />
+        <ZoomPanStage aspect={viewAspect} zoom={zoom} split={split} renderPane={renderPane} className="overflow-hidden rounded-[14px]" />
         <div
           role="group"
           aria-label="Zoom"

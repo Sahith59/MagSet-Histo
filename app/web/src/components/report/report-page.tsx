@@ -52,7 +52,7 @@ function Images({ result, card, overlay, overlayTarget }: Pick<ReportPageProps, 
           </div>
         )}
         <figcaption className="mt-1 text-[10px] text-[#4f5a56]">
-          {targetName ? `${methodName(result.heatmaps[0]?.method)} toward ${targetName.toLowerCase()}. ` : ""}
+          {targetName ? `${methodName(result.heatmaps[0]?.method)} for the ${targetName.toLowerCase()} answer. ` : ""}
           Shows where the model drew evidence, not an outline of tumour.
           {overlay && cropNote(result.warnings, card) ? ` ${cropNote(result.warnings, card)}` : ""}
         </figcaption>

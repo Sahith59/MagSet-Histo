@@ -1,4 +1,4 @@
-"""Fit the interim deployment bundles on frozen features of all 7,909 BreakHis photos.
+"""Fit the interim UNI2-h + CONCH deployment bundle on frozen features of all 7,909 BreakHis photos.
 
 Reuses magset/image_hybrid.py NativeHeads (H1 weighting, logistic C=10) and exports the fitted
 coefficients into torch ProbeHeads, then checks that torch reproduces sklearn on every photo.
@@ -23,11 +23,11 @@ sys.path[:0] = [str(ROOT), str(ROOT / "app/api")]
 
 from magset.image_hybrid import NativeHeads, dual_predictions, linked_groups  # noqa: E402
 from magset.native_fields import CONCH_SHA256, UNI_SHA256  # noqa: E402
-from breakhis_api.interim.heads import ProbeHeads, fused_logits, single_logits  # noqa: E402
+from breakhis_api.interim.heads import ProbeHeads, fused_logits  # noqa: E402
 
 LABELS = {"A": 0, "F": 0, "PT": 0, "TA": 0, "DC": 1, "LC": 2, "MC": 3, "PC": 4}
 PHOTOS = 7909
-ARMS = {"uni2h": "uni_svm", "uni2h-conch": "joint_svm"}
+MODEL_ID, ARM = "uni2h-conch", "joint_svm"
 MAX_PROBABILITY_DELTA = 1e-5
 
 
@@ -86,15 +86,14 @@ def compare(name, reference, candidate):
     return report
 
 
-def evaluation_block(model_id, means, by_split):
-    arm = ARMS[model_id]
+def evaluation_block(means, by_split):
+    arm = ARM
     row = means[(means.role == "test") & (means.arm == arm)]
     splits = by_split[(by_split.role == "test") & (by_split.arm == arm)]
     if len(row) != 1 or len(splits) != 10:
         raise ValueError(f"Expected one mean row and 10 test splits for {arm}")
     row = row.iloc[0]
-    family = ("the two-step RBF SVM on the same frozen UNI2-h CLS features" if model_id == "uni2h" else
-              "the two-step RBF SVM on the same frozen UNI2-h CLS + CONCH features, joined into one SVM")
+    family = "the two-step RBF SVM on the same frozen UNI2-h CLS + CONCH features, joined into one SVM"
     return {
         "protocol": "Lang et al. SPIE 2021 patient split; held-out 30% cut into 15% validation and 15% test; "
                     "mean over 10 test splits",
@@ -127,7 +126,7 @@ COMMON_LIMITS = [
 ]
 
 
-def card(model_id, evaluation):
+def card(evaluation):
     uni_input = ("Resize the short side to 224 px (bilinear), center-crop 224x224, ImageNet normalization "
                  "(magset/native_fields.py).")
     rules = [
@@ -135,24 +134,6 @@ def card(model_id, evaluation):
         {"step": "Step 2: carcinoma type", "detail": "Ductal, lobular, mucinous or papillary, fit on malignant "
                                                      "photos only; applied only when step 1 says malignant."},
     ]
-    if model_id == "uni2h":
-        return {
-            "name": "UNI2-h (interim deployment model)",
-            "encoders": ["UNI2-h"],
-            "summary": "Interim deployment model: frozen UNI2-h features of the central square of one photo, "
-                       "a logistic benign/malignant gate, then a logistic four-way carcinoma head.",
-            "architecture": [
-                {"step": "Input", "detail": uni_input},
-                {"step": "Encoder", "detail": "UNI2-h ViT-g/14 with 8 register tokens, frozen; CLS token (1,536)."},
-                {"step": "Heads", "detail": "Per-feature standardization, unit length, then logistic regression "
-                                            "(C=10) with class- and specimen-balanced weights for each step."},
-                *rules,
-                {"step": "Explanation", "detail": "Grad-CAM or Grad-CAM++ on the 16x16 patch tokens entering "
-                                                  "UNI2-h's last block."},
-            ],
-            "evaluation": evaluation,
-            "limitations": COMMON_LIMITS,
-        }
     return {
         "name": "UNI2-h + CONCH (interim deployment model)",
         "encoders": ["UNI2-h", "CONCH"],
@@ -182,7 +163,7 @@ def write_bundle(folder: Path, model_id, tensors, encoders, receipt, evaluation)
               metadata={"format": "breakhis-interim-heads-v1", "model_id": model_id})
     spec = {"format": "breakhis-app-bundle-v1", "id": model_id,
             "python": "breakhis_api.interim.bundle:InterimBundle",
-            "encoders": encoders, "threshold": 0.5, "card": card(model_id, evaluation)}
+            "encoders": encoders, "threshold": 0.5, "card": card(evaluation)}
     (folder / "bundle.json").write_text(json.dumps(spec, indent=2) + "\n")
     receipt = {**receipt, "heads_sha256": digest(folder / "heads.safetensors")}
     (folder / "fit.json").write_text(json.dumps(receipt, indent=2) + "\n")
@@ -216,8 +197,7 @@ def main():
     with torch.no_grad():
         u, c = torch.as_tensor(uni), torch.as_tensor(conch)
         checks = {
-            "uni2h": compare("uni2h", sk["uni"], torch_probabilities(single_logits(modules["uni"], u))),
-            "uni2h-conch": compare("uni2h-conch",
+            MODEL_ID: compare("uni2h-conch",
                                    dual_predictions((sk["uni"][0], {"linear": sk["uni"][1]}),
                                                     (sk["conch"][0], {"linear": sk["conch"][1]}))["hybrid_linear"],
                                    torch_probabilities(fused_logits(modules["uni"], modules["conch"], u, c))),
@@ -236,13 +216,10 @@ def main():
     means, by_split = pd.read_csv(args.means), pd.read_csv(args.by_split)
     prefixed = {f"{name}.{key}": value for name, module in modules.items()
                 for key, value in module.state_dict().items()}
-    for model_id in ("uni2h", "uni2h-conch"):
-        keep = ("uni.",) if model_id == "uni2h" else ("uni.", "conch.")
-        tensors = {k: v for k, v in prefixed.items() if k.startswith(keep)}
-        encoders = {"uni2h": UNI_SHA256, "conch": CONCH_SHA256 if model_id == "uni2h-conch" else None}
-        write_bundle(args.output_root / f"interim-{model_id}", model_id, tensors, encoders,
-                     {**receipt, "model_id": model_id, "torch_vs_sklearn": checks[model_id]},
-                     evaluation_block(model_id, means, by_split))
+    write_bundle(args.output_root / f"interim-{MODEL_ID}", MODEL_ID, prefixed,
+                 {"uni2h": UNI_SHA256, "conch": CONCH_SHA256},
+                 {**receipt, "model_id": MODEL_ID, "torch_vs_sklearn": checks[MODEL_ID]},
+                 evaluation_block(means, by_split))
     print(json.dumps({"checks": checks, "output_root": str(args.output_root)}, indent=2))
 
 

@@ -37,22 +37,21 @@ def test_health_reports_ready_models_and_device(ready_client):
     body = ready_client.get("/api/health").json()
     assert body["status"] == "ok"
     assert body["device"] == "cpu"
-    assert [(m["id"], m["status"]) for m in body["models"]] == [("uni2h", "ready"), ("uni2h-conch", "ready")]
+    assert [(m["id"], m["status"]) for m in body["models"]] == [("uni2h-conch", "ready")]
     assert all(m["detail"] for m in body["models"])
 
 
-def test_health_is_degraded_when_a_model_has_no_bundle(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
+def test_health_is_degraded_when_the_model_has_no_bundle(client_for):
     body = client_for().get("/api/health").json()
     assert body["status"] == "degraded"
-    assert {m["id"]: m["status"] for m in body["models"]} == {"uni2h": "ready", "uni2h-conch": "unavailable"}
+    assert {m["id"]: m["status"] for m in body["models"]} == {"uni2h-conch": "unavailable"}
 
 
 def test_health_reports_loading_before_the_loader_runs(make_bundle, settings_for):
     from fastapi.testclient import TestClient
     from breakhis_api.main import create_app
 
-    make_bundle("interim-uni2h", "uni2h")
+    make_bundle("interim-uni2h-conch")
     with TestClient(create_app(settings_for(), start_loading=False)) as client:
         body = client.get("/api/health").json()
         assert body["status"] == "degraded"
@@ -63,16 +62,25 @@ def test_health_reports_loading_before_the_loader_runs(make_bundle, settings_for
 
 def test_models_returns_cards_with_status_and_disclaimer(ready_client):
     cards = ready_client.get("/api/models").json()
-    assert [c["id"] for c in cards] == ["uni2h", "uni2h-conch"]
+    assert [c["id"] for c in cards] == ["uni2h-conch"]
     for card in cards:
         assert card["status"] == "ready"
         assert card["limitations"][0] == DISCLAIMER
         assert set(card["evaluation"]["per_class_recall"]) == {"benign", "ductal", "lobular", "mucinous", "papillary"}
 
 
-def test_models_omits_models_without_any_bundle(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
-    assert [c["id"] for c in client_for().get("/api/models").json()] == ["uni2h"]
+def test_models_omits_models_without_any_bundle(client_for):
+    assert client_for().get("/api/models").json() == []
+
+
+def test_retired_uni2h_model_is_not_served(make_bundle, client_for):
+    make_bundle("uni2h-lang", "uni2h", conch=False)
+    make_bundle("interim-uni2h-conch")
+    client = client_for()
+    assert [c["id"] for c in client.get("/api/models").json()] == ["uni2h-conch"]
+    assert [m["id"] for m in client.get("/api/health").json()["models"]] == ["uni2h-conch"]
+    response = post_photo(client, png_bytes(RED), model_id="uni2h")
+    assert response.status_code == 404 and error_code(response) == "model_unavailable"
 
 
 def test_predict_malignant_photo_returns_contract_shape(ready_client):
@@ -81,7 +89,7 @@ def test_predict_malignant_photo_returns_contract_shape(ready_client):
     body = response.json()
     assert set(body) == {"id", "model_id", "filename", "created_at", "image", "step1", "step2", "final",
                          "heatmaps", "timing_ms", "warnings"}
-    assert body["model_id"] == "uni2h" and body["filename"] == "photo.png"
+    assert body["model_id"] == "uni2h-conch" and body["filename"] == "photo.png"
     assert body["created_at"].endswith("Z")
     assert body["image"]["width"] == 700 and body["image"]["height"] == 460
     preview = decode_data_url(body["image"]["preview"], "data:image/jpeg;base64,")
@@ -100,6 +108,11 @@ def test_predict_malignant_photo_returns_contract_shape(ready_client):
         assert overlay.mode == "RGBA" and overlay.size == preview.size
         grid = np.asarray(heatmap["raw"])
         assert grid.shape == (4, 4) and grid.min() >= 0 and grid.max() <= 1
+        x0, y0, x1, y1 = heatmap["region"]
+        assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
+        alpha = np.asarray(overlay)[..., 3]
+        inside = alpha[round(y0 * 460) + 1:round(y1 * 460) - 1, round(x0 * 700) + 1:round(x1 * 700) - 1]
+        assert inside.min() == 255
     assert set(body["timing_ms"]) == {"total", "encode", "explain"}
     assert body["timing_ms"]["total"] >= body["timing_ms"]["encode"]
     assert DISCLAIMER in body["warnings"]
@@ -113,7 +126,7 @@ def test_predict_benign_photo_still_returns_subtype_map_unapplied(ready_client):
     assert set(body["step2"]["probabilities"]) == {"ductal", "lobular", "mucinous", "papillary"}
     assert {k: body["final"][k] for k in ("label", "display")} == {"label": "benign", "display": "Benign"}
     assert abs(body["final"]["confidence"] - (1 - body["step1"]["p_malignant"])) < 1e-9
-    assert [h["target"] for h in body["heatmaps"]] == ["malignant", "mucinous"]
+    assert [h["target"] for h in body["heatmaps"]] == ["benign", "mucinous"]
     assert any("step 2 was not applied" in w for w in body["warnings"])
 
 
@@ -143,7 +156,7 @@ def test_prediction_is_independent_of_other_requests_and_of_batching(ready_clien
         assert first[key] == again[key]
     assert [h["raw"] for h in first["heatmaps"]] == [h["raw"] for h in again["heatmaps"]]
 
-    bundle, _, _ = ready_client.app.state.registry.ready("uni2h")
+    bundle, _, _ = ready_client.app.state.registry.ready("uni2h-conch")
     images = [decode_image(png_bytes(c)).rgb for c in ((180, 60, 90), BLUE, GREEN)]
     p_batch, s_batch = batch_forward(bundle, images)
     p_single, s_single = batch_forward(bundle, images[:1])
@@ -206,7 +219,7 @@ def test_tiny_photo_is_invalid_image(ready_client):
 
 
 def test_missing_file_and_bad_fields_are_rejected(ready_client):
-    response = ready_client.post("/api/predict", data={"model_id": "uni2h"}, files={"other": ("x", b"1")})
+    response = ready_client.post("/api/predict", data={"model_id": "uni2h-conch"}, files={"other": ("x", b"1")})
     assert response.status_code == 400 and error_code(response) == "invalid_image"
     response = post_photo(ready_client, png_bytes(), method="lime")
     assert response.status_code == 400 and error_code(response) == "invalid_request"
@@ -220,10 +233,10 @@ def test_unknown_model_is_model_unavailable(ready_client):
 
 
 def test_model_that_failed_to_load_is_model_unavailable(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h", mode="fail_init")
+    make_bundle("interim-uni2h-conch", mode="fail_init")
     client = client_for()
     health = {m["id"]: m for m in client.get("/api/health").json()["models"]}
-    assert health["uni2h"]["status"] == "unavailable" and "simulated loading failure" in health["uni2h"]["detail"]
+    assert health["uni2h-conch"]["status"] == "unavailable" and "simulated loading failure" in health["uni2h-conch"]["detail"]
     response = post_photo(client, png_bytes())
     assert response.status_code == 503 and error_code(response) == "model_unavailable"
     cards = client.get("/api/models").json()
@@ -231,13 +244,13 @@ def test_model_that_failed_to_load_is_model_unavailable(make_bundle, client_for)
 
 
 def test_wrong_encoder_weights_make_the_model_unavailable(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h", uni_sha="0" * 64)
+    make_bundle("interim-uni2h-conch", uni_sha="0" * 64)
     health = {m["id"]: m for m in client_for().get("/api/health").json()["models"]}
-    assert health["uni2h"]["status"] == "unavailable" and "SHA-256" in health["uni2h"]["detail"]
+    assert health["uni2h-conch"]["status"] == "unavailable" and "SHA-256" in health["uni2h-conch"]["detail"]
 
 
 def test_failure_inside_the_model_is_internal(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h", mode="fail_forward")
+    make_bundle("interim-uni2h-conch", mode="fail_forward")
     client = client_for()
     response = post_photo(client, png_bytes())
     assert response.status_code == 500 and error_code(response) == "internal"
@@ -246,15 +259,16 @@ def test_failure_inside_the_model_is_internal(make_bundle, client_for):
 
 
 def test_bundle_without_gradients_returns_a_warning_instead_of_maps(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h", mode="no_grad")
+    make_bundle("interim-uni2h-conch", mode="no_grad")
     body = post_photo(client_for(), png_bytes()).json()
     assert body["heatmaps"] == [] and any("No gradcam map" in w for w in body["warnings"])
 
 
 def test_cors_allows_only_the_frontend_origin(ready_client):
-    allowed = ready_client.options("/api/predict", headers={
-        "Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"})
-    assert allowed.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    for origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        allowed = ready_client.options("/api/predict", headers={
+            "Origin": origin, "Access-Control-Request-Method": "POST"})
+        assert allowed.headers.get("access-control-allow-origin") == origin
     denied = ready_client.options("/api/predict", headers={
         "Origin": "http://evil.example", "Access-Control-Request-Method": "POST"})
     assert "access-control-allow-origin" not in denied.headers
@@ -274,7 +288,7 @@ def test_uploads_and_results_are_not_written_to_disk(ready_client, tmp_path):
 
 
 def test_keep_results_writes_json_only_when_enabled(make_bundle, client_for, tmp_path):
-    make_bundle("interim-uni2h", "uni2h")
+    make_bundle("interim-uni2h-conch")
     client = client_for(keep_results=True)
     body = post_photo(client, png_bytes(RED)).json()
     assert (tmp_path / "results" / f"{body['id']}.json").is_file()
@@ -282,7 +296,7 @@ def test_keep_results_writes_json_only_when_enabled(make_bundle, client_for, tmp
 
 @pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs Apple MPS")
 def test_predict_on_mps(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
+    make_bundle("interim-uni2h-conch")
     client = client_for(device="mps")
     assert client.get("/api/health").json()["device"] == "mps"
     body = post_photo(client, png_bytes(RED), method="gradcam++").json()
@@ -290,7 +304,7 @@ def test_predict_on_mps(make_bundle, client_for):
 
 
 def test_malformed_multipart_body_is_invalid_request(ready_client):
-    body = b"--XYZ\r\nContent-Disposition: form-data; name=\"model_id\"\r\n\r\nuni2h\r\n--XYZ\r\ngarbage-without-headers"
+    body = b"--XYZ\r\nContent-Disposition: form-data; name=\"model_id\"\r\n\r\nuni2h-conch\r\n--XYZ\r\ngarbage-without-headers"
     response = ready_client.post("/api/predict", content=body,
                                  headers={"content-type": "multipart/form-data; boundary=XYZ"})
     assert response.status_code in (400, 422) and error_code(response) in ("invalid_request", "invalid_image")

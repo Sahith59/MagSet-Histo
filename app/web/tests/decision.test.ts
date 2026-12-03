@@ -38,7 +38,7 @@ describe("classContext", () => {
       "On held-out test patients, UNI2-h labelled 83.21% of truly ductal photos as ductal. Overall five-category accuracy is 70.83%.",
     );
     expect(context?.caveat).toBeNull();
-    expect(context?.cardHref).toBe("/models/uni2h");
+    expect(context?.cardHref).toBe("/models/uni2h-conch");
   });
 
   it("labels interim figures as coming from the closest measured model, keeping the exact numbers", () => {

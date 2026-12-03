@@ -21,6 +21,6 @@ def png_bytes(color=(220, 30, 30), size=(700, 460), mode="RGB", fmt="PNG"):
     return buffer.getvalue()
 
 
-def post_photo(client, data, model_id="uni2h", filename="photo.png", content_type="image/png", **fields):
+def post_photo(client, data, model_id="uni2h-conch", filename="photo.png", content_type="image/png", **fields):
     form = {"model_id": model_id, **{k: str(v) for k, v in fields.items()}}
     return client.post("/api/predict", data=form, files={"file": (filename, data, content_type)})

@@ -4,7 +4,8 @@ export type Subtype = (typeof SUBTYPES)[number];
 export const FINAL_LABELS = ["benign", ...SUBTYPES] as const;
 export type FinalLabel = (typeof FINAL_LABELS)[number];
 
-export const HEATMAP_TARGETS = ["malignant", ...SUBTYPES] as const;
+/** Step 1 explains the class chosen at step 1 (benign or malignant); step 2 explains the top subtype. */
+export const HEATMAP_TARGETS = ["benign", "malignant", ...SUBTYPES] as const;
 export type HeatmapTarget = (typeof HEATMAP_TARGETS)[number];
 
 export const CAM_METHODS = ["gradcam", "gradcam++"] as const;
@@ -27,6 +28,7 @@ export const SHORT_NAMES: Record<FinalLabel, string> = {
 };
 
 export const TARGET_NAMES: Record<HeatmapTarget, string> = {
+  benign: "Benign",
   malignant: "Malignant",
   ductal: "Ductal",
   lobular: "Lobular",
@@ -54,3 +56,5 @@ export function topSubtype(probabilities: Record<Subtype, number>): {
     { label: SUBTYPES[0], p: probabilities[SUBTYPES[0]] },
   );
 }
+
+export const STEP1_TARGETS: readonly HeatmapTarget[] = ["benign", "malignant"];

@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 
-from .config import DISCLAIMER, FRONTEND_ORIGIN, MODEL_IDS, Settings
+from .config import DISCLAIMER, FRONTEND_ORIGINS, MODEL_IDS, Settings
 from .errors import ApiError, install_handlers
 from .imaging import decode_image
 from .inference import predict
@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None, start_loading=True) -> FastAPI:
                   docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
     app.state.registry, app.state.store, app.state.settings = registry, store, settings
     install_handlers(app)
-    app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET", "POST"],
+    app.add_middleware(CORSMiddleware, allow_origins=list(FRONTEND_ORIGINS), allow_methods=["GET", "POST"],
                        allow_headers=["*"], allow_credentials=False, max_age=600)
 
     @app.middleware("http")

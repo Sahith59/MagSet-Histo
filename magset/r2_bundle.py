@@ -258,7 +258,14 @@ class Bundle:
 
     def cam_layers(self):
         """Each tap outputs UNI2-h patch tokens (B, h*w, 1536), row-major, prefix tokens removed,
-        as they enter the last transformer block."""
+        as they enter the last transformer block. A deletion test on 40 BreakHis photos found Grad-CAM here more
+        faithful than at the last block's norm1 (the usual ViT choice), because both the CLS readout and the
+        patch-grid branch of the heads depend on these tokens.
+
+        When CONCH reads only Lang's 448 view, which covers the same central region as the UNI2-h view, its tokens
+        entering the last block (28 x 28 after the CLS token) are added too and the two maps are averaged; in the
+        same deletion test this was more faithful than UNI2-h alone. CONCH's trunk runs several times per forward on
+        that one input, and the CAM code sums the gradients of every run."""
         views = self.preprocess_views()
         out = {}
         if "native" in views:
@@ -269,7 +276,13 @@ class Bundle:
             out["uni2h_tiles"] = (self.tile_tap, (2 * 16, 3 * 16))
         if "lang" in views:
             out["uni2h_lang"] = (self.lang_tap, (16, 16))
+            if self._conch_reads_only_lang():
+                out["conch_lang"] = (self.conch.visual.trunk.blocks[-2], (28, 28))
         return out
+
+    def _conch_reads_only_lang(self):
+        conch_keys = {k for k in self.keys if "conch" in k}
+        return self.conch is not None and bool(conch_keys) and all(k.startswith("lang/conch") for k in conch_keys)
 
     def cam_box(self, width, height):
         """Photo region under the token grid of the first CAM layer (cam_layers order)."""

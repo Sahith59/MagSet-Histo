@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import { ApiError, describeError, getApi, type ApiMode, type ModelCard, type PredictResult } from "@/lib/api";
 import { compositeOverlay } from "@/lib/browser";
-import { hasOverlayImage, heatmapImageData, toGrid } from "@/lib/heatmap";
+import { hasOverlayImage, heatmapImageData, toGrid, viewRegion } from "@/lib/heatmap";
 import { summarizeResult, type HistoryEntry } from "@/lib/history";
+import { STEP1_TARGETS } from "@/lib/labels";
 import { useApiStatus } from "./api-status";
 import { useWorkspace, type Recovery } from "./workspace";
 
@@ -75,15 +76,15 @@ function renderOverlayCanvas(raw: number[][], width: number, height: number): HT
 
 async function overlayForPrint(result: PredictResult): Promise<{ src: string | null; target: string | null }> {
   const { viewer } = useWorkspace.getState();
-  const wanted = viewer.map === "subtype" ? result.heatmaps.find((h) => h.target !== "malignant") : undefined;
-  const map = wanted ?? result.heatmaps.find((h) => h.target === "malignant") ?? result.heatmaps[0];
+  const wanted = viewer.map === "subtype" ? result.heatmaps.find((h) => !STEP1_TARGETS.includes(h.target)) : undefined;
+  const map = wanted ?? result.heatmaps.find((h) => STEP1_TARGETS.includes(h.target)) ?? result.heatmaps[0];
   if (!map) return { src: null, target: null };
   const width = Math.min(1024, result.image.width);
   const layer = hasOverlayImage(map.overlay)
     ? map.overlay
     : renderOverlayCanvas(map.raw, width, Math.round(width * (result.image.height / result.image.width)));
   if (!layer) return { src: null, target: map.target };
-  return { src: await compositeOverlay(result.image.preview, layer, viewer.opacity), target: map.target };
+  return { src: await compositeOverlay(result.image.preview, layer, viewer.opacity, viewRegion(map)), target: map.target };
 }
 
 export async function printReport(target: { id: string; source: ApiMode }): Promise<void> {

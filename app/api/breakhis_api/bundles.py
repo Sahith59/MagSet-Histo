@@ -67,9 +67,10 @@ def read_spec(folder: Path) -> BundleSpec:
     if not isinstance(raw.get("python"), str) or not PYTHON_PATTERN.match(raw["python"]):
         raise BundleError("python must look like 'module.path:ClassName'")
     encoders = raw.get("encoders")
-    if (not isinstance(encoders, dict) or not SHA_PATTERN.match(str(encoders.get("uni2h", "")))
-            or not (encoders.get("conch") is None or SHA_PATTERN.match(str(encoders["conch"])))):
-        raise BundleError("encoders must give the UNI2-h SHA-256 and a CONCH SHA-256 or null")
+    if not isinstance(encoders, dict) or not SHA_PATTERN.match(str(encoders.get("uni2h", ""))):
+        raise BundleError("encoders must give the UNI2-h SHA-256")
+    if not SHA_PATTERN.match(str(encoders.get("conch", ""))):
+        raise BundleError("encoders must give the CONCH SHA-256: the served model reads UNI2-h and CONCH")
     threshold = raw.get("threshold", 0.5)
     if not isinstance(threshold, (int, float)) or not 0.0 < float(threshold) < 1.0:
         raise BundleError("threshold must be a number between 0 and 1")

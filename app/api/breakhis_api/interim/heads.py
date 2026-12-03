@@ -30,11 +30,6 @@ def binary_logits(malignant_logit):
     return torch.stack([torch.zeros_like(malignant_logit), malignant_logit], dim=1)
 
 
-def single_logits(heads: ProbeHeads, features):
-    gate, subtype = heads(features)
-    return binary_logits(gate), subtype
-
-
 def fused_logits(uni_heads: ProbeHeads, conch_heads: ProbeHeads, uni_features, conch_features):
     """Average probabilities as NativeHybrid does, then return logits whose softmax gives those probabilities."""
     u_gate, u_sub = uni_heads(uni_features)

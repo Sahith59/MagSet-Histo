@@ -31,7 +31,7 @@ def weights(tmp_path):
 def make_bundle(tmp_path, weights):
     root = tmp_path / "bundles"
 
-    def make(folder_name, model_id="uni2h", mode="ok", uni_sha=None, conch=False, name=None, **overrides):
+    def make(folder_name, model_id="uni2h-conch", mode="ok", uni_sha=None, conch=True, name=None, **overrides):
         folder = root / folder_name
         folder.mkdir(parents=True)
         shutil.copyfile(FAKE_SOURCE, folder / "fake_bundle.py")
@@ -77,6 +77,5 @@ def client_for(settings_for):
 
 @pytest.fixture
 def ready_client(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
-    make_bundle("interim-uni2h-conch", "uni2h-conch", conch=True)
+    make_bundle("interim-uni2h-conch")
     return client_for()

@@ -24,7 +24,7 @@ app/run_web.sh --e2e      # Playwright end-to-end tests in mock mode
 
 Or inside `app/web`: `pnpm install`, then `pnpm dev`, `pnpm dev:mock`, `pnpm build && pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e`, `pnpm screenshots`.
 
-Open **http://localhost:3000**, not `127.0.0.1:3000`. The API's CORS allows only that origin.
+Open **http://localhost:3000** (or `http://127.0.0.1:3000`). The API's CORS allows only these two origins.
 
 ## Configuration
 
@@ -60,4 +60,4 @@ When a card's name or notes mark it as an interim deployment model, or a note sa
 
 ## Reading the heatmap
 
-The viewer shows the API's overlay PNG. The server places it over exactly the region the encoders saw. It uses viridis, transparent below 0.2, and the legend uses the same table. If an overlay image is missing, the coarse `raw` grid is drawn in the browser with the same colours, stretched over the whole photo.
+The viewer shows the API's overlay PNG. The server places it over exactly the region the encoders saw. It uses matplotlib's jet scale (blue = weakest, red = strongest evidence), opaque over that region; the opacity slider, 50% by default, blends it with the photo as in standard Grad-CAM figures. The legend uses the same table. If an overlay image is missing, the coarse `raw` grid is drawn in the browser with the same colours, stretched over the whole photo.

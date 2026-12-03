@@ -4,7 +4,7 @@ import type { HistoryEntry } from "@/lib/history";
 export function makeResult(overrides: Partial<PredictResult> = {}): PredictResult {
   return {
     id: "3f1c2a90-0000-4000-8000-000000000001",
-    model_id: "uni2h",
+    model_id: "uni2h-conch",
     filename: "field-ductal-400x.png",
     created_at: "2026-12-01T20:14:03.000Z",
     image: { width: 700, height: 460, preview: "data:image/jpeg;base64,AAAA" },
@@ -34,7 +34,7 @@ export function makeBenignResult(): PredictResult {
 
 export function makeCard(overrides: Partial<ModelCard> = {}): ModelCard {
   return {
-    id: "uni2h",
+    id: "uni2h-conch",
     name: "UNI2-h",
     encoders: ["UNI2-h"],
     summary: "Frozen UNI2-h with two heads.",
@@ -72,8 +72,8 @@ export function makeEntry(overrides: Partial<HistoryEntry> = {}): HistoryEntry {
     filename: "alpha.png",
     createdAt: "2026-12-01T10:00:00.000Z",
     source: "live",
-    modelId: "uni2h",
-    modelName: "UNI2-h",
+    modelId: "uni2h-conch",
+    modelName: "UNI2-h + CONCH (Lang preprocessing)",
     method: "gradcam",
     step1Label: "malignant",
     pMalignant: 0.8,

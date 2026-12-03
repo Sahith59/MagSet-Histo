@@ -21,6 +21,18 @@ def _milliseconds(seconds):
     return int(round(seconds * 1000))
 
 
+def log_odds(scores, index):
+    """log p - log(1 - p) for one class of a (1, K) score row: the class logit when the row is one softmax.
+
+    Grad-CAM needs a pre-softmax class score. The bundles return log-probabilities (seed ensembles average
+    probabilities), so their log-odds plays that role. log(1 - p) is a logsumexp over the other classes, which
+    stays finite and differentiable however confident the model is.
+    """
+    log_p = torch.log_softmax(scores.float(), dim=1)[0]
+    others = torch.cat([log_p[:index], log_p[index + 1:]])
+    return log_p[index] - torch.logsumexp(others, dim=0)
+
+
 def _probabilities(gate, subtype):
     p_gate = torch.softmax(gate.detach().float().cpu().double(), dim=1)[0]
     p_sub = torch.softmax(subtype.detach().float().cpu().double(), dim=1)[0]
@@ -67,19 +79,23 @@ def predict(bundle, spec, model_id, decoded: DecodedImage, filename, explain=Tru
     heatmaps = []
     if explain:
         box = cam_box(bundle, decoded.size, preview.size)
-        for target, logit in (("malignant", gate[0, 1]), (SUBTYPES[top], subtype[0, top])):
-            grid = explain_target(logit, captured, layers, method)
+        region = [round(box[0] / preview.size[0], RAW_DECIMALS), round(box[1] / preview.size[1], RAW_DECIMALS),
+                  round(box[2] / preview.size[0], RAW_DECIMALS), round(box[3] / preview.size[1], RAW_DECIMALS)]
+        # As in standard Grad-CAM, each map explains the class the model actually chose at that step.
+        step1_target = ("malignant", log_odds(gate, 1)) if malignant else ("benign", log_odds(gate, 0))
+        for target, score in (step1_target, (SUBTYPES[top], log_odds(subtype, top))):
+            grid = explain_target(score, captured, layers, method)
             if grid is None:
                 warnings.append(f"No {method} map could be computed for '{target}' with this model.")
                 continue
             heatmaps.append({"target": target, "method": method,
                              "overlay": png_data_url(overlay_rgba(grid, preview.size, box)),
-                             "raw": np.round(grid, RAW_DECIMALS).tolist()})
+                             "raw": np.round(grid, RAW_DECIMALS).tolist(), "region": region})
         if box != (0, 0, preview.size[0], preview.size[1]):
             width_share = round(100 * (box[2] - box[0]) / preview.size[0])
             height_share = round(100 * (box[3] - box[1]) / preview.size[1])
-            warnings.append(f"The encoders see only the central {width_share}% of the photo's width and "
-                            f"{height_share}% of its height; heatmaps cover that region.")
+            warnings.append(f"The model sees only the central {width_share}% of the photo's width and "
+                            f"{height_share}% of its height; the heatmap view is cropped to that region.")
         if not malignant:
             warnings.append(f"The {SUBTYPES[top]} map is shown for reference only; step 2 was not applied.")
     explained = time.perf_counter()

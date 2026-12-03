@@ -18,8 +18,8 @@ import { useWorkspace } from "@/lib/store/workspace";
 const STATUS_TEXT = { ready: null, loading: "Loading on the server", unavailable: "Not available" } as const;
 
 const METHOD_DESCRIPTIONS: Record<CamMethod, string> = {
-  gradcam: "Weights each region by how strongly it raised the score.",
-  "gradcam++": "Spreads credit across separate regions; often sharper.",
+  gradcam: "Recommended. Blurring its red areas lowers the score most.",
+  "gradcam++": "For comparison only: close to random on these transformers.",
 };
 
 function modelLine(card: ModelCard): string {
@@ -153,12 +153,12 @@ export function RunSettings() {
       <fieldset className="mt-3" disabled={running}>
         <legend className="mb-2 flex items-center gap-1.5 text-cap font-semibold text-ink-2">
           Model
-          <Hint label="About the models">
-            Both models answer the same two questions from one photo. Figures are each model card&apos;s{" "}
+          <Hint label="About the model">
+            UNI2-h + CONCH answers two questions from one photo. Figures are the model card&apos;s{" "}
             <strong>test accuracy, mean over patient splits</strong>. Five-category counts the exact answer; binary
             counts benign versus malignant only.{" "}
             <Link href="/models" className="font-semibold text-accent underline underline-offset-2">
-              Compare models
+              Model card
             </Link>
           </Hint>
         </legend>
@@ -178,9 +178,11 @@ export function RunSettings() {
           stretch
           hint={
             <Hint label="About heatmap methods">
-              Both methods explain the same prediction. <strong>Grad-CAM</strong> weights each region of the last
-              encoder layer by how much it raised the score. <strong>Grad-CAM++</strong> weighs several separate
-              regions more evenly, which often gives a sharper map. The method changes the map, never the answer.
+              Both methods explain the same prediction. <strong>Grad-CAM</strong> weights each region of
+              each encoder&apos;s last layer by how much it raised the score; blurring its red areas lowers the score far more
+              than blurring random areas. <strong>Grad-CAM++</strong> is the standard formula, but it assumes CNN
+              features that are never negative, so on these transformers its maps were close to random in the same check.
+              The method changes the map, never the answer.
             </Hint>
           }
           options={methodOptions}

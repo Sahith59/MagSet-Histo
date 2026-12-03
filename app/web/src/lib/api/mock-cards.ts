@@ -1,7 +1,7 @@
 import type { ModelCard } from "./schemas";
 
 /**
- * Mock model cards. The figures copy the served Lang-preprocessing models' cards
+ * Mock model card. The figures copy the served Lang-preprocessing model's card
  * (test rows, mean of 10 patient splits) so the layout can be judged with real
  * magnitudes. The live API's cards are the reference; mock mode labels these as mock.
  */
@@ -30,38 +30,11 @@ function calibration(accuracy: number[], share: number[], photos: number[]) {
 
 export const MOCK_MODEL_CARDS: ModelCard[] = [
   {
-    id: "uni2h",
-    name: "UNI2-h (Lang preprocessing)",
-    encoders: ["UNI2-h"],
-    summary:
-      "A frozen UNI2-h pathology encoder reads the photo after Lang preprocessing; two small heads make the two-step decision.",
-    architecture: [
-      { step: "Encode", detail: "The photo is squashed to 256 × 256 and center-cropped to 224 (Lang preprocessing); frozen UNI2-h reads it as patch tokens." },
-      { step: "Step 1: benign or malignant", detail: "A gate head outputs P(malignant); at or above the threshold the photo is treated as malignant." },
-      { step: "Step 2: malignant subtype", detail: "A subtype head trained on malignant photos splits the estimate across ductal, lobular, mucinous and papillary." },
-      { step: "Answer", detail: "Benign if step 1 is below threshold, otherwise the top step-2 subtype." },
-    ],
-    evaluation: {
-      protocol: PROTOCOL,
-      unit: "photo",
-      splits: 10,
-      five_category_accuracy: 0.7083,
-      binary_accuracy: 0.9262,
-      macro_f1: 0.5155,
-      per_class_recall: { benign: 0.867, ductal: 0.8321, lobular: 0.4307, mucinous: 0.4229, papillary: 0.1011 },
-      sd_five_category: 0.0466,
-      notes: ["Accuracies and recalls are fractions of test photos; the SD is the sample SD over the 10 test splits."],
-      confidence_calibration: calibration([0.3147, 0.5171, 0.7168, 0.8956], [0.0895, 0.2005, 0.318, 0.392], [1004, 2249, 3567, 4398]),
-    },
-    limitations: SHARED_LIMITATIONS,
-    status: "ready",
-  },
-  {
     id: "uni2h-conch",
     name: "UNI2-h + CONCH (Lang preprocessing)",
     encoders: ["UNI2-h", "CONCH"],
     summary:
-      "UNI2-h and CONCH features are concatenated before the same two-step heads.",
+      "UNI2-h and CONCH features are concatenated before two small heads that make the two-step decision.",
     architecture: [
       { step: "Encode", detail: "Frozen UNI2-h and frozen CONCH each read the photo (Lang preprocessing); their features are concatenated." },
       { step: "Step 1: benign or malignant", detail: "A gate head outputs P(malignant) from the joint features." },
@@ -72,16 +45,16 @@ export const MOCK_MODEL_CARDS: ModelCard[] = [
       protocol: PROTOCOL,
       unit: "photo",
       splits: 10,
-      five_category_accuracy: 0.701,
-      binary_accuracy: 0.9251,
-      macro_f1: 0.4924,
-      per_class_recall: { benign: 0.8663, ductal: 0.8504, lobular: 0.3785, mucinous: 0.3407, papillary: 0.1038 },
-      sd_five_category: 0.0562,
+      five_category_accuracy: 0.7001,
+      binary_accuracy: 0.9237,
+      macro_f1: 0.49,
+      per_class_recall: { benign: 0.8631, ductal: 0.8527, lobular: 0.3751, mucinous: 0.3254, papillary: 0.0985 },
+      sd_five_category: 0.0579,
       notes: [
         "Accuracies and recalls are fractions of test photos; the SD is the sample SD over the 10 test splits.",
-        "On the same test splits the UNI2-h-only Lang model scored higher (70.83% five-category).",
+        "On the same test splits a UNI2-h-only version, now retired from this app, scored 71.14% five-category.",
       ],
-      confidence_calibration: calibration([0.3343, 0.5245, 0.7015, 0.8877], [0.0928, 0.2, 0.3261, 0.3811], [1041, 2244, 3658, 4275]),
+      confidence_calibration: calibration([0.327, 0.528, 0.713, 0.883], [0.096, 0.204, 0.326, 0.374], [1077, 2288, 3657, 4196]),
     },
     limitations: SHARED_LIMITATIONS,
     status: "ready",

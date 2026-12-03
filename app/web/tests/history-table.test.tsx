@@ -22,8 +22,8 @@ const entries = [
     pMalignant: 0.95,
     finalLabel: "papillary",
     topSubtype: "papillary",
-    modelId: "uni2h-conch",
-    modelName: "UNI2-h + CONCH",
+    modelId: "uni2h",
+    modelName: "UNI2-h (Lang preprocessing)",
     createdAt: "2026-12-01T09:00:00Z",
   }),
 ];
@@ -67,7 +67,7 @@ describe("HistoryTable", () => {
     expect(fileOrder()).toEqual([expect.stringContaining("bravo")]);
 
     await user.selectOptions(screen.getByLabelText("Answer"), "all");
-    await user.selectOptions(screen.getByLabelText("Model"), "uni2h-conch");
+    await user.selectOptions(screen.getByLabelText("Model"), "uni2h");
     expect(fileOrder()).toEqual([expect.stringContaining("charlie")]);
   });
 

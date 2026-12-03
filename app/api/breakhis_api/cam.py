@@ -14,7 +14,8 @@ def record_tokens(layers: dict):
     """Capture each layer's output as a fresh leaf that requires grad and feeds the rest of the forward.
 
     Gradients then flow from the logits back to the token layer only, which keeps backward cheap and
-    works even when the encoder parameters are frozen.
+    works even when the encoder parameters are frozen. A module that runs several times in one forward on the
+    same input (CONCH's trunk does) keeps every call, so explain_target can add up all of its gradient paths.
     """
     captured, handles = {}, []
 
@@ -22,7 +23,7 @@ def record_tokens(layers: dict):
         def hook(_module, _inputs, output):
             tensor = output[0] if isinstance(output, (tuple, list)) else output
             leaf = tensor.detach().requires_grad_(True)
-            captured[name] = leaf
+            captured.setdefault(name, []).append(leaf)
             if isinstance(output, tuple):
                 return (leaf, *output[1:])
             if isinstance(output, list):
@@ -71,34 +72,52 @@ def gradcam_plus_plus(activations: torch.Tensor, gradients: torch.Tensor) -> tor
     return F.relu((activations * weights).sum(-1))
 
 
+def scaled(values: np.ndarray) -> np.ndarray:
+    """Min-max scale to 0..1, as pytorch-grad-cam's scale_cam_image does; a flat map carries no evidence and is 0."""
+    values = np.nan_to_num(np.asarray(values, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+    if not values.size:
+        return values
+    span = values.max() - values.min()
+    return (values - values.min()) / span if span > 0 else np.zeros_like(values)
+
+
 def normalized(cam: torch.Tensor) -> np.ndarray:
-    values = cam.detach().cpu().double().numpy()
-    values = np.nan_to_num(values, nan=0.0, posinf=0.0, neginf=0.0)
-    peak = values.max() if values.size else 0.0
-    return values / peak if peak > 0 else np.zeros_like(values)
+    return scaled(cam.detach().cpu().double().numpy())
+
+
+def _layer_gradients(names, captured, grads):
+    """Sum each layer's gradients over its calls; every call must have seen the same activations."""
+    out, start = {}, 0
+    for name in names:
+        calls = captured[name]
+        parts = [g for g in grads[start:start + len(calls)] if g is not None]
+        start += len(calls)
+        if not parts:
+            continue
+        first = calls[0].detach()
+        if any(c.shape != first.shape or not torch.allclose(c.detach(), first, rtol=1e-3, atol=1e-4) for c in calls[1:]):
+            raise ValueError(f"Layer {name} ran on different inputs within one forward; its Grad-CAM is undefined")
+        out[name] = (first, torch.stack(parts).sum(0))
+    return out
 
 
 def explain_target(target: torch.Tensor, captured: dict, layers: dict, method: str) -> np.ndarray | None:
-    """One 0..1 map on the first layer's grid; several layers are normalized, resampled and averaged."""
-    names = [name for name in layers if name in captured]
+    """One 0..1 map on the first layer's grid; several layers are scaled, resampled and averaged."""
+    names = [name for name in layers if captured.get(name)]
     if not names or not target.requires_grad:
         return None
-    grads = torch.autograd.grad(target, [captured[n] for n in names], retain_graph=True, allow_unused=True)
+    leaves = [leaf for name in names for leaf in captured[name]]
+    grads = torch.autograd.grad(target, leaves, retain_graph=True, allow_unused=True)
     combine = gradcam if method == "gradcam" else gradcam_plus_plus
     base = layers[names[0]][1]
     maps = []
-    for name, grad in zip(names, grads):
-        if grad is None:
-            continue
+    for name, (acts, grad) in _layer_gradients(names, captured, grads).items():
         grid = layers[name][1]
-        acts = token_grid(captured[name].detach(), grid).float()
-        cam = normalized(combine(acts, token_grid(grad, grid).float()))
+        cam = normalized(combine(token_grid(acts, grid).float(), token_grid(grad, grid).float()))
         if cam.shape != tuple(base):
             tensor = torch.as_tensor(cam, dtype=torch.float32)[None, None]
             cam = F.interpolate(tensor, size=tuple(base), mode="bilinear", align_corners=False)[0, 0].double().numpy()
         maps.append(cam)
     if not maps:
         return None
-    mean = np.mean(maps, axis=0)
-    peak = mean.max()
-    return np.clip(mean / peak, 0.0, 1.0) if peak > 0 else np.zeros_like(mean)
+    return np.clip(scaled(np.mean(maps, axis=0)), 0.0, 1.0)

@@ -2,11 +2,11 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 // Live check against the real backend: LIVE=1 E2E_PORT=3000 pnpm exec playwright test e2e/live.spec.ts
-// Needs app/run_api.sh on :8000 with both models ready and a live-mode frontend on :3000 (the API's CORS origin).
+// Needs app/run_api.sh on :8000 with the model ready and a live-mode frontend on :3000 (the API's CORS origin).
 const OUT = path.join(__dirname, "..", "screenshots");
 const SAMPLES = path.join(__dirname, "..", "..", "..", ".local", "app-samples");
 const PHOTO = process.env.LIVE_PHOTO ?? path.join(SAMPLES, "sample-03.png");
-const MODELS = ["uni2h", "uni2h-conch"] as const;
+const MODELS = ["uni2h-conch"] as const;
 
 async function useTheme(page: Page, theme: "light" | "dark") {
   await page.addInitScript((value) => {
@@ -49,7 +49,7 @@ test("live printable report, light", async ({ page }) => {
   await page.addInitScript(() => {
     window.print = () => undefined;
   });
-  await analyzeLive(page, "uni2h");
+  await analyzeLive(page, "uni2h-conch");
   await page.getByRole("button", { name: "Print report" }).click();
   await expect(page.getByTestId("print-root")).toHaveAttribute("data-ready", "true");
   await expect(page.getByTestId("report-class-context")).toContainText(/of truly/);
@@ -66,7 +66,7 @@ test("live models and model card, light", async ({ page }) => {
   await expect(page.getByRole("table")).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(OUT, "live-light-models.png"), fullPage: true });
-  await page.goto("/models/uni2h");
+  await page.goto("/models/uni2h-conch");
   await expect(page.getByRole("heading", { name: "Per-class recall" })).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT, "live-light-model-card.png"), fullPage: true });

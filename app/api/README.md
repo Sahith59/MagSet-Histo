@@ -5,7 +5,8 @@ the licensed encoder weights, bundles and sample photos under `.local/` (gitigno
 
 One microscope photo in, one two-step answer out: step 1 benign vs malignant, then, only if malignant,
 ductal / lobular / mucinous / papillary. Grad-CAM or Grad-CAM++ maps for the malignant score and the top
-subtype. Two selectable models: `uni2h` (UNI2-h) and `uni2h-conch` (UNI2-h + CONCH). The interface is
+subtype. One model: `uni2h-conch` (UNI2-h + CONCH). The UNI2-h-only model was retired on December 3, 2026;
+a bundle with id `uni2h` is now rejected. The interface is
 `app/CONTRACT.md`; the frontend in `app/web` talks to it on `http://127.0.0.1:8000`.
 
 ## Prerequisites
@@ -15,7 +16,7 @@ subtype. Two selectable models: `uni2h` (UNI2-h) and `uni2h-conch` (UNI2-h + CON
 - Free disk space: about 4.5 GB with the original UNI2-h checkpoint, or 3.2 GB with the compact copy
   (`--uni compact`), including 1.5 GB of headroom the fetch script insists on. The venv clones its large
   wheels (torch) from the uv cache, so it adds only a few hundred MB.
-- Model RAM: UNI2-h runs in fp32 (2.7 GB), CONCH adds 0.8 GB. Both models share one UNI2-h instance.
+- Model RAM: UNI2-h runs in fp32 (2.7 GB), CONCH adds 0.8 GB.
 
 ## Setup and run
 
@@ -71,7 +72,7 @@ cd app/api && .venv/bin/python -m pytest -m integration -s
   minutes (at most 64), unless `APP_KEEP_RESULTS=1`. Logs carry the result id, model, byte count,
   pixel size, label and timing, never pixels or file names.
 - One prediction at a time (inference lock); requests queue.
-- CORS allows only `http://localhost:3000`. Every response carries `X-Research-Use` and
+- CORS allows only `http://localhost:3000` and `http://127.0.0.1:3000`. Every response carries `X-Research-Use` and
   `Cache-Control: no-store`; every prediction's `warnings` ends with the disclaimer.
 - Evaluation numbers in the model cards are fractions (0.6854 = 68.54%).
 
@@ -102,7 +103,8 @@ that original hash and the copy's own hash matches). It then calls
 
 To add a research bundle:
 
-1. Put it at `.local/bundles/uni2h/` or `.local/bundles/uni2h-conch/` (or point `APP_BUNDLE_DIR` at it).
+1. Put it at `.local/bundles/uni2h-conch/` (or point `APP_BUNDLE_DIR` at it). `encoders` must give both the
+   UNI2-h and the CONCH SHA-256.
 2. `python` is `module.path:ClassName`. A module file inside the bundle folder (`my_bundle.py` for
    `my_bundle:Bundle`) is loaded from there; otherwise the module is imported with the bundle folder and
    the repository root on `sys.path` (so `magset.*` works).
@@ -118,15 +120,15 @@ To add a research bundle:
 Weights are loaded with `torch.load(weights_only=True)` / safetensors, but a bundle's Python code runs in
 the server process: only install bundles you trust.
 
-## Interim models
+## Interim model
 
-`.local/bundles/interim-uni2h` and `interim-uni2h-conch` are labeled "interim deployment model". They
-reuse `magset/image_hybrid.py` `NativeHeads` (per-feature standardization, unit length, logistic
+`.local/bundles/interim-uni2h-conch` is labeled "interim deployment model". It
+reuses `magset/image_hybrid.py` `NativeHeads` (per-feature standardization, unit length, logistic
 regression C=10 with class- and specimen-balanced H1 weights) on frozen UNI2-h center-crop CLS features
-and CONCH native 512-d features of all 7,909 photos, exported to torch (`heads.safetensors`). The hybrid
-fuses probabilities as `NativeHybrid` does (gate 0.8/0.2, subtypes 0.65/0.35). Their card's evaluation is
+and CONCH native 512-d features of all 7,909 photos, exported to torch (`heads.safetensors`). It
+fuses probabilities as `NativeHybrid` does (gate 0.8/0.2, subtypes 0.65/0.35). Its card's evaluation is
 the closest measured equivalent on the Lang 15/15 protocol (two-step RBF SVM on the same features,
-arms `uni_svm` and `joint_svm`), not this exact head; the deployment fit itself has no held-out estimate.
+arm `joint_svm`), not this exact head; the deployment fit itself has no held-out estimate.
 
 Rebuild (cluster job `slurm/app_assets.sbatch`, or locally after `--with-caches` and
 `uv pip install pandas scikit-learn`):

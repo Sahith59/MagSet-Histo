@@ -20,7 +20,7 @@ fi
 PORT=${WEB_PORT:-3000}
 export NEXT_PUBLIC_API_BASE=${NEXT_PUBLIC_API_BASE:-http://127.0.0.1:8000}
 if [[ $PORT != 3000 && ${1:-dev} != --mock ]]; then
-  echo "note: the API's CORS allows only http://localhost:3000; live mode on port $PORT will be blocked" >&2
+  echo "note: the API's CORS allows only port 3000 (localhost or 127.0.0.1); live mode on port $PORT will be blocked" >&2
 fi
 
 case ${1:-dev} in

@@ -54,7 +54,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("table")).toBeVisible();
       await shot(page, theme, "05-models");
 
-      await page.goto("/models/uni2h");
+      await page.goto("/models/uni2h-conch");
       await expect(page.getByRole("heading", { name: "Per-class recall" })).toBeVisible();
       await shot(page, theme, "06-model-card");
 

@@ -9,7 +9,7 @@ import torch
 from torch import nn
 
 from breakhis_api.interim import bundle as interim_bundle
-from breakhis_api.interim.heads import ProbeHeads, fused_logits, single_logits
+from breakhis_api.interim.heads import ProbeHeads, binary_logits, fused_logits
 
 
 def random_heads(width, seed):
@@ -40,12 +40,17 @@ def probabilities(logits):
     return torch.softmax(gate.double(), 1)[:, 1].numpy(), torch.softmax(subtype.double(), 1).numpy()
 
 
-def test_single_heads_match_the_numpy_reference_and_are_batch_independent():
+def one_encoder(heads, features):
+    gate, subtype = heads(features)
+    return binary_logits(gate), subtype
+
+
+def test_probe_heads_match_the_numpy_reference_and_are_batch_independent():
     heads = random_heads(16, 0)
     x = np.random.default_rng(1).normal(size=(5, 16))
     with torch.no_grad():
-        pm, ps = probabilities(single_logits(heads, torch.as_tensor(x, dtype=torch.float32)))
-        pm1, ps1 = probabilities(single_logits(heads, torch.as_tensor(x[2:3], dtype=torch.float32)))
+        pm, ps = probabilities(one_encoder(heads, torch.as_tensor(x, dtype=torch.float32)))
+        pm1, ps1 = probabilities(one_encoder(heads, torch.as_tensor(x[2:3], dtype=torch.float32)))
     ref_pm, ref_ps = reference(heads, x)
     assert np.abs(pm - ref_pm).max() < 1e-5 and np.abs(ps - ref_ps).max() < 1e-5
     assert np.abs(pm[2] - pm1[0]) < 1e-6 and np.abs(ps[2] - ps1[0]).max() < 1e-6
@@ -92,18 +97,16 @@ def stub_encoders(monkeypatch):
     monkeypatch.setattr(interim_bundle.encoders, "shared", shared)
 
 
-@pytest.mark.parametrize("model_id", ["uni2h", "uni2h-conch"])
-def test_interim_bundle_implements_the_contract(tmp_path, stub_encoders, model_id):
+def test_interim_bundle_implements_the_contract(tmp_path, stub_encoders):
     tensors = {f"uni.{k}": v for k, v in random_heads(1536, 5).state_dict().items()}
-    if model_id == "uni2h-conch":
-        tensors.update({f"conch.{k}": v for k, v in random_heads(512, 6).state_dict().items()})
+    tensors.update({f"conch.{k}": v for k, v in random_heads(512, 6).state_dict().items()})
     save_file({k: v.contiguous() for k, v in tensors.items()}, str(tmp_path / "heads.safetensors"))
-    (tmp_path / "bundle.json").write_text(json.dumps({"id": model_id}))
+    (tmp_path / "bundle.json").write_text(json.dumps({"id": "uni2h-conch"}))
     bundle = interim_bundle.InterimBundle(tmp_path, tmp_path / "uni.bin", tmp_path / "conch.bin", "cpu")
     inputs = bundle.preprocess(Image.new("RGB", (700, 460), (120, 40, 90)))
     assert inputs["uni"].shape == (1, 3, 224, 224)
-    assert ("conch" in inputs) == (model_id == "uni2h-conch")
+    assert inputs["conch"].shape == (1, 3, 448, 448)
     gate, subtype = bundle.forward(inputs)
     assert gate.shape == (1, 2) and subtype.shape == (1, 4)
-    assert set(bundle.cam_layers()) == ({"uni2h"} if model_id == "uni2h" else {"uni2h", "conch"})
+    assert set(bundle.cam_layers()) == {"uni2h", "conch"}
     assert bundle.cam_box(700, 460) == (120.0, 0.0, 580.0, 460.0)

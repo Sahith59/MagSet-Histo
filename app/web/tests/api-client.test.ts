@@ -21,7 +21,7 @@ async function capture(promise: Promise<unknown>): Promise<ApiError> {
 }
 
 const file = new File([new Uint8Array([1, 2, 3])], "photo.png", { type: "image/png" });
-const options = { modelId: "uni2h", method: "gradcam++" as const, explain: true };
+const options = { modelId: "uni2h-conch", method: "gradcam++" as const, explain: true };
 
 describe("live API client error mapping", () => {
   it.each([
@@ -105,7 +105,7 @@ describe("live API client success paths", () => {
     expect(url).toBe("http://api.test/api/predict");
     const body = init.body as FormData;
     expect(body.getAll("file")).toHaveLength(1);
-    expect(body.get("model_id")).toBe("uni2h");
+    expect(body.get("model_id")).toBe("uni2h-conch");
     expect(body.get("method")).toBe("gradcam++");
     expect(body.get("explain")).toBe("true");
   });

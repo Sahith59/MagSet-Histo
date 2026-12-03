@@ -41,23 +41,32 @@ export async function makeThumbnail(src: string, height = 72): Promise<string | 
 }
 
 /** Draws the photo with a heatmap canvas on top, for printing. */
+/** Blends a whole-photo overlay onto the photo and keeps only `region` (fractions x0, y0, x1, y1). */
 export async function compositeOverlay(
   photoSrc: string,
   overlay: HTMLCanvasElement | string,
   opacity: number,
+  region: readonly [number, number, number, number] = [0, 0, 1, 1],
 ): Promise<string | null> {
   try {
     const photo = await loadImage(photoSrc);
-    const canvas = document.createElement("canvas");
-    canvas.width = photo.naturalWidth;
-    canvas.height = photo.naturalHeight;
-    const context = canvas.getContext("2d");
+    const full = document.createElement("canvas");
+    full.width = photo.naturalWidth;
+    full.height = photo.naturalHeight;
+    const context = full.getContext("2d");
     if (!context) return null;
     context.drawImage(photo, 0, 0);
     context.globalAlpha = opacity;
     const layer = typeof overlay === "string" ? await loadImage(overlay) : overlay;
     context.imageSmoothingQuality = "high";
-    context.drawImage(layer, 0, 0, canvas.width, canvas.height);
+    context.drawImage(layer, 0, 0, full.width, full.height);
+    const [x0, y0, x1, y1] = region;
+    const sx = Math.round(x0 * full.width);
+    const sy = Math.round(y0 * full.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(x1 * full.width) - sx);
+    canvas.height = Math.max(1, Math.round(y1 * full.height) - sy);
+    canvas.getContext("2d")?.drawImage(full, sx, sy, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/jpeg", 0.9);
   } catch {
     return null;

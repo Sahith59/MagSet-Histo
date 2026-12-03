@@ -208,7 +208,7 @@ async function mockPredict(file: File, options: PredictOptions, signal?: AbortSi
   const anchor: [number, number] = [random() * rows, random() * cols];
   const heatmaps: Heatmap[] = options.explain
     ? [
-        { target: "malignant", method: options.method, raw: malignantRaw, overlay: overlayFor(malignantRaw, size.width, size.height) },
+        { target: malignant ? "malignant" : "benign", method: options.method, raw: malignantRaw, overlay: overlayFor(malignantRaw, size.width, size.height) },
         (() => {
           const raw = blobGrid(rows, cols, random, anchor);
           return { target: decision.top, method: options.method, raw, overlay: overlayFor(raw, size.width, size.height) };

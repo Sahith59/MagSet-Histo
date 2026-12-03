@@ -47,7 +47,7 @@ describe("DecisionPanel", () => {
     );
     expect(context).toHaveTextContent("no held-out estimate of its own");
     expect(context).not.toHaveTextContent("On held-out test patients");
-    expect(within(context).getByRole("link", { name: "model card" })).toHaveAttribute("href", "/models/uni2h");
+    expect(within(context).getByRole("link", { name: "model card" })).toHaveAttribute("href", "/models/uni2h-conch");
   });
 
   it("shows the answer's confidence with its band and the card's calibration sentence", () => {

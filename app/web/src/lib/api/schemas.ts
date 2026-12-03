@@ -74,6 +74,8 @@ export const HeatmapSchema = z.object({
   method: z.string(),
   overlay: z.string(),
   raw: z.array(z.array(finite)),
+  // Part of the photo the model read, as fractions [x0, y0, x1, y1]; absent means the whole photo.
+  region: z.tuple([finite, finite, finite, finite]).optional(),
 });
 export type Heatmap = z.infer<typeof HeatmapSchema>;
 

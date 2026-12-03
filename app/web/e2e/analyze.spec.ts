@@ -42,10 +42,10 @@ test("upload, analyze one photo at a time, inspect the overlay and export", asyn
 
   const viewer = page.getByTestId("result-viewer");
   await expect(viewer.getByTestId("heatmap-layer")).toBeVisible();
-  await expect(viewer.getByRole("radio", { name: "Step 1: malignant" })).toBeChecked();
+  await expect(viewer.getByRole("radio", { name: /^Step 1: (benign|malignant)$/ })).toBeChecked();
   await viewer.getByText(/^Step 2:/).click();
   await expect(viewer.getByRole("radio", { name: /^Step 2:/ })).toBeChecked();
-  await expect(viewer.getByText(/attribution toward/)).not.toContainText("toward malignant");
+  await expect(viewer.getByText(/^Grad-CAM for the/)).toContainText(/for the (ductal|lobular|mucinous|papillary) answer/);
 
   await viewer.getByText("Side by side").click();
   await expect(viewer.getByText("With heatmap", { exact: true })).toBeVisible();

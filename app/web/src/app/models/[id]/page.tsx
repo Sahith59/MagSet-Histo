@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ModelCardView } from "@/components/models/model-views";
 
-const MODEL_NAMES: Record<string, string> = { uni2h: "UNI2-h", "uni2h-conch": "UNI2-h + CONCH" };
+const MODEL_NAMES: Record<string, string> = { "uni2h-conch": "UNI2-h + CONCH" };
 
 interface ModelPageProps {
   params: Promise<{ id: string }>;

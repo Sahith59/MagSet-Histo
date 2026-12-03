@@ -84,26 +84,64 @@ def test_token_grid_drops_prefix_tokens_and_accepts_layouts():
         token_grid(torch.zeros(1, 10, 2), GRID)
 
 
+def ramp_tokens(count, prefix=1):
+    tokens = torch.zeros(1, prefix + count, 2)
+    tokens[0, prefix:, :] = torch.linspace(0.0, 1.0, count)[:, None]
+    return tokens.requires_grad_(True)
+
+
 def test_layers_on_different_grids_are_combined_on_the_first_grid():
-    acts = {"a": torch.ones(1, 17, 2, requires_grad=True), "b": torch.ones(1, 65, 2, requires_grad=True)}
-    target = acts["a"][:, 1:].sum() + acts["b"][:, 1:].sum()
+    acts = {"a": [ramp_tokens(16)], "b": [ramp_tokens(64)]}
+    target = acts["a"][0][:, 1:].sum() + acts["b"][0][:, 1:].sum()
     layers = {"a": (None, (4, 4)), "b": (None, (8, 8))}
     cam = explain_target(target, acts, layers, "gradcam")
-    assert cam.shape == (4, 4) and np.allclose(cam, 1.0)
+    assert cam.shape == (4, 4)
+    assert cam[3, 3] == pytest.approx(1.0) and cam[0, 0] == pytest.approx(0.0)
 
 
-def test_overlay_is_rgba_sized_like_the_preview_and_transparent_where_low():
+def test_a_flat_map_carries_no_evidence():
+    acts = {"a": [torch.ones(1, 17, 2, requires_grad=True)]}
+    cam = explain_target(acts["a"][0][:, 1:].sum(), acts, {"a": (None, (4, 4))}, "gradcam")
+    assert np.all(cam == 0.0)
+
+
+def test_repeated_calls_of_a_layer_add_their_gradient_paths():
+    tap = nn.Identity()
+    tokens = torch.zeros(1, 17, 2)
+    tokens[0, 1, 0] = 1.0    # grid (0, 0) carries channel 0
+    tokens[0, 16, 1] = 1.0   # grid (3, 3) carries channel 1
+    layers = {"t": (tap, GRID)}
+    with torch.enable_grad(), record_tokens(layers) as captured:
+        first, second = tap(tokens), tap(tokens)
+        target = first[:, 1:, 0].sum() + second[:, 1:, 1].sum()
+    cam = explain_target(target, captured, layers, "gradcam")
+    assert len(captured["t"]) == 2
+    assert cam[0, 0] == pytest.approx(1.0) and cam[3, 3] == pytest.approx(1.0)
+
+
+def test_a_layer_run_on_different_inputs_is_refused():
+    tap = nn.Identity()
+    layers = {"t": (tap, GRID)}
+    with torch.enable_grad(), record_tokens(layers) as captured:
+        target = tap(torch.zeros(1, 17, 2)).sum() + tap(torch.ones(1, 17, 2)).sum()
+    with pytest.raises(ValueError):
+        explain_target(target, captured, layers, "gradcam")
+
+
+def test_overlay_colours_the_whole_encoder_box_and_nothing_outside_it():
     grid = np.zeros((4, 4))
     grid[0, 0] = 1.0
     rgba = overlay_rgba(grid, (70, 46), (12, 0, 58, 46))
     assert rgba.shape == (46, 70, 4) and rgba.dtype == np.uint8
     assert rgba[:, :12, 3].max() == 0 and rgba[:, 58:, 3].max() == 0
-    assert rgba[2, 14, 3] > 150
-    assert rgba[40, 50, 3] == 0
+    assert rgba[:, 12:58, 3].min() == 255
+    hot, cold = rgba[2, 14, :3].astype(int), rgba[40, 50, :3].astype(int)
+    assert hot[0] > 120 and hot[2] < 60
+    assert cold[2] > 120 and cold[0] < 10
 
 
-def test_colormap_runs_from_dark_purple_to_yellow():
+def test_colormap_is_matplotlib_jet():
     assert LUT.shape == (256, 3)
-    assert tuple(LUT[0]) == (0x44, 0x01, 0x54) and tuple(LUT[-1]) == (0xfd, 0xe7, 0x25)
-    luminance = LUT @ np.array([0.2126, 0.7152, 0.0722])
-    assert np.all(np.diff(luminance) > -1.0)
+    assert tuple(LUT[0]) == (0, 0, 128) and tuple(LUT[-1]) == (128, 0, 0)
+    middle = LUT[128].astype(int)
+    assert middle[1] == 255 and abs(middle[0] - middle[2]) < 40

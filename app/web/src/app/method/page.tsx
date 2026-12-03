@@ -201,13 +201,24 @@ export default function MethodPage() {
           <Section id="gradcam" title="What the heatmap shows">
             <p>
               Grad-CAM asks which parts of the photo raised the score of a chosen output. It follows the gradient of that
-              score back to the encoder&apos;s grid of image patches, weights each patch by how much it mattered, keeps the
-              positive part and scales the result from 0 to 1. The map is computed on a coarse patch grid and smoothed up to
+              score back to each encoder&apos;s grid of image patches (16 &times; 16 for UNI2-h, 28 &times; 28 for CONCH),
+              weights each patch by how much it mattered and keeps the positive part. The two maps are averaged and scaled
+              from 0 to 1. The map is computed on a coarse patch grid and smoothed up to
               photo size, so its edges are soft.
             </p>
             <p>
-              Grad-CAM++ weights the gradients differently so that several separate regions can light up instead of only
-              the strongest one. The app shows a map for step 1 (malignant) and one for the chosen step 2 subtype.
+              Each map explains the answer the model actually gave, as standard Grad-CAM does: step 1 explains
+              &ldquo;benign&rdquo; or &ldquo;malignant&rdquo;, whichever it chose, and step 2 explains the chosen subtype. Red
+              marks the strongest evidence and blue the weakest, on the jet colour scale used in most Grad-CAM figures.
+            </p>
+            <p>
+              We checked the maps with a deletion test on 40 BreakHis photos (8 per class), run through the app&apos;s
+              UNI2-h + CONCH model: blurring the half of the view that Grad-CAM rates highest lowered the subtype probability
+              by 0.29 on average, against 0.16 for a random half and 0.06 for the lowest-rated half (step 1: 0.14, 0.08 and
+              0.02). Grad-CAM++ uses the same gradients with a different weighting that assumes CNN features that are never
+              negative; on these transformers it did no better than random (0.16 and 0.09), so it is offered for comparison
+              only. The viewer shows the central part of the
+              photo that the model reads, so the map runs edge to edge as in standard Grad-CAM figures.
             </p>
             <p>
               A bright region is where the model drew evidence. It is not an outline of tumour, and it can highlight stain
@@ -235,7 +246,7 @@ export default function MethodPage() {
           <Section id="limits" title="Known limits">
             <p>
               Training includes only 3 lobular, 4 papillary and 7 mucinous patients, so those subtypes are recognised far
-              less often than ductal carcinoma; the per-class recall on each model card shows by how much. All photos come
+              less often than ductal carcinoma; the per-class recall on the model card shows by how much. All photos come
               from one dataset, so performance on other laboratories&apos; staining and scanners is unknown.
             </p>
           </Section>

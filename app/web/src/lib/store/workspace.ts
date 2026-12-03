@@ -141,12 +141,16 @@ function revoke(item: QueueItem): void {
   if (item.localUrl) URL.revokeObjectURL(item.localUrl);
 }
 
-export const DEFAULT_SETTINGS: RunSettings = { modelId: "uni2h", method: "gradcam", explain: true };
+export const DEFAULT_SETTINGS: RunSettings = { modelId: "uni2h-conch", method: "gradcam", explain: true };
 export const DEFAULT_VIEWER: ViewerPrefs = {
   map: "malignant",
   layout: "overlay",
-  opacity: 0.8,
+  opacity: 0.5,
 };
+// Version 1 switched the overlay to an opaque jet map, so a remembered opacity no longer means the same blend.
+// Version 2 retired the UNI2-h-only model, so a remembered choice of it falls back to the default.
+const PERSIST_VERSION = 2;
+const RETIRED_MODEL_IDS = ["uni2h"];
 
 export const useWorkspace = create<WorkspaceState>()(
   persist(
@@ -211,6 +215,17 @@ export const useWorkspace = create<WorkspaceState>()(
       name: "breakhis-workbench:v1",
       storage: createJSONStorage(() => (typeof window === "undefined" ? serverStorage : window.localStorage)),
       skipHydration: true,
+      version: PERSIST_VERSION,
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<Pick<WorkspaceState, "history" | "settings" | "viewer">>;
+        if (version >= PERSIST_VERSION) return state;
+        const viewer = version < 1 ? { ...DEFAULT_VIEWER, ...state.viewer, opacity: DEFAULT_VIEWER.opacity } : state.viewer;
+        const settings =
+          state.settings && RETIRED_MODEL_IDS.includes(state.settings.modelId)
+            ? { ...state.settings, modelId: DEFAULT_SETTINGS.modelId }
+            : state.settings;
+        return { ...state, viewer, settings };
+      },
       partialize: (state) => ({ history: state.history, settings: state.settings, viewer: state.viewer }),
     },
   ),

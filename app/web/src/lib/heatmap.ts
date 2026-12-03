@@ -1,4 +1,4 @@
-import { heatmapAlpha, heatmapColor } from "./colormap";
+import { heatmapColor } from "./colormap";
 
 export interface Grid {
   rows: number;
@@ -37,17 +37,16 @@ export function upsample(grid: Grid, width: number, height: number): Float32Arra
   return out;
 }
 
-/** Colours a 0-1 grid over the whole canvas with the same mapping the API uses for its overlays. */
+/** Colours a 0-1 grid over the whole canvas, opaque, with the same jet mapping the API uses for its overlays. */
 export function heatmapImageData(grid: Grid, width: number, height: number): ImageData {
   const scores = upsample(grid, width, height);
   const image = new ImageData(width, height);
   for (let i = 0; i < scores.length; i++) {
     const rgb = heatmapColor(scores[i]);
-    const alpha = heatmapAlpha(scores[i]);
     image.data[i * 4] = rgb[0];
     image.data[i * 4 + 1] = rgb[1];
     image.data[i * 4 + 2] = rgb[2];
-    image.data[i * 4 + 3] = Math.round(alpha * 255);
+    image.data[i * 4 + 3] = 255;
   }
   return image;
 }
@@ -60,4 +59,32 @@ export function renderSize(grid: Grid, aspect: number): { width: number; height:
 
 export function hasOverlayImage(overlay: string): boolean {
   return overlay.startsWith("data:image/");
+}
+
+export type Region = readonly [number, number, number, number];
+export const FULL_REGION: Region = [0, 0, 1, 1];
+
+/** The part of the photo a map covers, as fractions; anything malformed falls back to the whole photo. */
+export function viewRegion(map: { region?: readonly number[] } | null | undefined): Region {
+  const region = map?.region;
+  if (!region || region.length !== 4) return FULL_REGION;
+  const [x0, y0, x1, y1] = region;
+  const valid = 0 <= x0 && x0 < x1 && x1 <= 1 && 0 <= y0 && y0 < y1 && y1 <= 1;
+  return valid ? [x0, y0, x1, y1] : FULL_REGION;
+}
+
+export function isFullRegion([x0, y0, x1, y1]: Region): boolean {
+  return x0 === 0 && y0 === 0 && x1 === 1 && y1 === 1;
+}
+
+/** Size and offset (in % of a parent cropped to `region`) that place a whole-photo layer so only `region` shows. */
+export function cropPlacement([x0, y0, x1, y1]: Region): { width: string; height: string; left: string; top: string } {
+  const width = x1 - x0;
+  const height = y1 - y0;
+  return {
+    width: `${100 / width}%`,
+    height: `${100 / height}%`,
+    left: `${(-x0 / width) * 100}%`,
+    top: `${(-y0 / height) * 100}%`,
+  };
 }

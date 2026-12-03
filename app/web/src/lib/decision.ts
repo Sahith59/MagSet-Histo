@@ -127,7 +127,7 @@ export function seesCentralRegion(card: ModelCard | undefined): boolean {
 }
 
 export const CENTRAL_REGION_NOTE =
-  "The model saw only the central part of the photo; the map covers that region and the edges outside it stay clear.";
+  "The model saw only the central part of the photo, so the heatmap view is cropped to that region.";
 
 const DISCLAIMER_PATTERN = /^research use only\b/i;
 

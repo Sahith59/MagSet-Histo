@@ -8,51 +8,54 @@ from helpers import png_bytes, post_photo
 
 
 def test_research_bundle_is_preferred_over_interim(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
-    make_bundle("uni2h", "uni2h", name="Research UNI2-h")
+    make_bundle("interim-uni2h-conch")
+    make_bundle("uni2h-conch", name="Research UNI2-h + CONCH")
     client = client_for()
     cards = {c["id"]: c for c in client.get("/api/models").json()}
-    assert cards["uni2h"]["name"] == "Research UNI2-h"
-    assert "Loaded uni2h " in client.get("/api/health").json()["models"][0]["detail"]
+    assert cards["uni2h-conch"]["name"] == "Research UNI2-h + CONCH"
+    assert "Loaded uni2h-conch " in client.get("/api/health").json()["models"][0]["detail"]
 
 
 def test_broken_research_bundle_falls_back_to_interim(make_bundle, client_for):
-    make_bundle("interim-uni2h", "uni2h")
-    make_bundle("uni2h", "uni2h", mode="fail_init")
+    make_bundle("interim-uni2h-conch")
+    make_bundle("uni2h-conch", mode="fail_init")
     client = client_for()
     health = client.get("/api/health").json()["models"][0]
     assert health["status"] == "ready"
-    assert "interim-uni2h" in health["detail"] and "simulated loading failure" in health["detail"]
+    assert "interim-uni2h-conch" in health["detail"] and "simulated loading failure" in health["detail"]
     assert post_photo(client, png_bytes()).status_code == 200
 
 
 def test_app_bundle_dir_points_at_a_single_bundle(make_bundle, client_for, tmp_path):
-    folder = make_bundle("elsewhere", "uni2h", name="Pointed")
+    folder = make_bundle("elsewhere", name="Pointed")
     client = client_for(bundle_dirs=(folder, tmp_path / "missing"))
     assert client.get("/api/models").json()[0]["name"] == "Pointed"
 
 
 def test_discover_orders_and_reports_invalid_bundles(make_bundle):
-    make_bundle("interim-uni2h", "uni2h")
-    make_bundle("uni2h-v2", "uni2h")
-    make_bundle("uni2h", "uni2h")
-    broken = make_bundle("broken", "uni2h")
+    make_bundle("interim-uni2h-conch")
+    make_bundle("uni2h-conch-v2")
+    make_bundle("uni2h-conch")
+    broken = make_bundle("broken")
     (broken / "bundle.json").write_text("{not json")
     found, problems = discover([make_bundle.root])
-    assert [s.folder.name for s in found["uni2h"]] == ["uni2h", "uni2h-v2", "interim-uni2h"]
+    assert list(found) == ["uni2h-conch"]
+    assert [s.folder.name for s in found["uni2h-conch"]] == ["uni2h-conch", "uni2h-conch-v2", "interim-uni2h-conch"]
     assert [p[0].name for p in problems] == ["broken"]
 
 
 @pytest.mark.parametrize("change, message", [
     ({"format": "other"}, "format"),
     ({"id": "resnet"}, "bundle id"),
+    ({"id": "uni2h"}, "bundle id"),
     ({"python": "not a path"}, "python"),
     ({"encoders": {"uni2h": "abc", "conch": None}}, "encoders"),
+    ({"encoders": {"uni2h": "a" * 64, "conch": None}}, "CONCH"),
     ({"threshold": 1.5}, "threshold"),
     ({"card": {"name": "x"}}, "card must contain"),
 ])
 def test_invalid_bundle_json_is_rejected(make_bundle, change, message):
-    folder = make_bundle("candidate", "uni2h")
+    folder = make_bundle("candidate")
     spec = json.loads((folder / "bundle.json").read_text())
     (folder / "bundle.json").write_text(json.dumps({**spec, **change}))
     with pytest.raises(BundleError, match=message):
