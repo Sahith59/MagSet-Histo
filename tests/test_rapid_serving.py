@@ -1,6 +1,7 @@
 """Raw PNG serving contracts with deterministic CPU reader substitutes and synthetic checkpoints."""
 from contextlib import redirect_stdout
 from functools import partial
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -8,6 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if importlib.util.find_spec("torch") is None:
+    raise unittest.SkipTest("PyTorch is optional for lightweight checks")
 import joblib
 import numpy as np
 from PIL import Image

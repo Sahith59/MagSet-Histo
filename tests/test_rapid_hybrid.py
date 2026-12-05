@@ -1,4 +1,5 @@
 """Regression checks for the fixed single-field subtype comparison."""
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,6 +23,7 @@ class RapidSvmTests(unittest.TestCase):
             for stem in np.unique(groups[labels == label]):
                 self.assertAlmostEqual(weights[(groups == stem) & (labels == label)].sum(), 2)
 
+    @unittest.skipIf(importlib.util.find_spec("torch") is None, "fit_svm builds its kernel with PyTorch")
     def test_saved_supports_reproduce_native_sklearn_rbf_for_both_stages(self):
         rng = np.random.default_rng(42)
         groups = np.arange(44) % 11

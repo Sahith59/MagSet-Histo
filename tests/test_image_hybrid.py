@@ -1,8 +1,11 @@
 """Regression checks for group separation and the two distinct hybrid decision rules."""
+import importlib.util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+if importlib.util.find_spec("torch") is None:
+    raise unittest.SkipTest("PyTorch is optional for lightweight checks")
 import numpy as np
 import torch
 
