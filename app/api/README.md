@@ -13,6 +13,8 @@ a bundle with id `uni2h` is now rejected. The interface is
 
 - Apple Silicon Mac (MPS is used when available, CPU otherwise), Homebrew Python 3.11, `uv`.
 - SSH access to the cluster that holds the private assets (set `APP_CLUSTER_HOST` to your SSH alias and `MAGSET_ROOT` to the project root).
+  Without cluster access, use `app/setup.sh` with the private package and your own Hugging Face access instead:
+  see [../RUN_LOCALLY.md](../RUN_LOCALLY.md).
 - Free disk space: about 4.5 GB with the original UNI2-h checkpoint, or 3.2 GB with the compact copy
   (`--uni compact`), including 1.5 GB of headroom the fetch script insists on. The venv clones its large
   wheels (torch) from the uv cache, so it adds only a few hundred MB.

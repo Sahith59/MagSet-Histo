@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Start the BreakHis Workbench frontend (research use only; never deploy).
 #   app/run_web.sh                dev server against the live API on http://127.0.0.1:8000
 #   app/run_web.sh --mock         dev server with CONTRACT-shaped mock responses generated in the browser
@@ -8,7 +8,7 @@
 #   app/run_web.sh --screenshots  refresh app/web/screenshots (mock mode, port 3100)
 set -euo pipefail
 
-WEB=${0:A:h}/web
+WEB=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/web
 cd "$WEB"
 
 if ! command -v pnpm >/dev/null; then

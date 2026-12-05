@@ -10,7 +10,7 @@ Give the model **one breast-tissue microscope photo**, at any of the four BreakH
 
 Reading the whole photo instead of Lang's crop raised UNI2-h to 72.32% / 93.18%. Rare carcinoma types remain the limit: each training split has only 3 lobular, 4 papillary and 7 mucinous patients. [Full results, protocol and confidence table](docs/BREAKHIS_ONE_PHOTO_RESULTS.md)
 
-**Application.** A local research app uploads photos one at a time and shows both steps, a confidence score and Grad-CAM heatmaps. Run `app/run_api.sh`, then `app/run_web.sh`, and open http://localhost:3000. It needs the licensed UNI2-h and CONCH weights and fitted model bundles, which are kept out of this repository. [Backend](app/api/README.md) · [Interface](app/web/README.md) · [Interface contract](app/CONTRACT.md). Research use only, not for clinical diagnosis.
+**Application.** A local research app uploads photos one at a time and shows both steps, a confidence score and Grad-CAM heatmaps. Run `app/start.sh` (or `app/run_api.sh`, then `app/run_web.sh`) and open http://localhost:3000. It needs the licensed UNI2-h and CONCH weights and fitted model bundles, which are kept out of this repository. To run it on another computer without the cluster, follow [Run the app on your own computer](app/RUN_LOCALLY.md). [Backend](app/api/README.md) · [Interface](app/web/README.md) · [Interface contract](app/CONTRACT.md). Research use only, not for clinical diagnosis.
 
 ## Earlier case-level work (retired as the headline)
 

@@ -1,11 +1,11 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Start the private BreakHis research API on http://127.0.0.1:8000 (research use only; never deploy).
 #   app/run_api.sh            run the server (creates app/api/.venv on first use)
 #   app/run_api.sh --setup    only create/refresh the virtual environment
 #   app/run_api.sh --test     run the unit tests
 set -euo pipefail
 
-API=${0:A:h}/api
+API=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/api
 VENV=$API/.venv
 export PYTORCH_ENABLE_MPS_FALLBACK=1 HF_HUB_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
 

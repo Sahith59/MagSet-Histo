@@ -18,7 +18,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check shell syntax
         run: |
-          for script in scripts/sync_cluster.sh slurm/*.sbatch; do
+          for script in scripts/sync_cluster.sh slurm/*.sbatch app/*.sh; do
             bash -n "$script"
           done
   neural-tests:
