@@ -35,3 +35,11 @@ AGENTS.private.md
 docs/CLUSTER.md
 docs/PROJECT_REVIEW.md
 docs/NOTEBOOK_WALKTHROUGH.md
+
+# App build outputs
+node_modules/
+.next/
+app/web/test-results/
+app/web/playwright-report/
+app/web/screenshots/live-*.png
+*.tsbuildinfo

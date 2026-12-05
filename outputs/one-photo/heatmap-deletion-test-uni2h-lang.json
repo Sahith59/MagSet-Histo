@@ -1,0 +1,252 @@
+{
+ "bundle": "uni2h-lang",
+ "photos": 40,
+ "fractions": [
+  0.1,
+  0.25,
+  0.5
+ ],
+ "blur_radius": 12,
+ "mean_drop": [
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0108,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0072,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0227,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0367,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0744,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.1637,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0166,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0294,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0327,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.018,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0313,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0513,
+   "n": 40
+  },
+  {
+   "step": "step1",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0124,
+   "n": 80
+  },
+  {
+   "step": "step1",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0183,
+   "n": 80
+  },
+  {
+   "step": "step1",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0729,
+   "n": 80
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0226,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0121,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "lerf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0597,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0746,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.1623,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.3274,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0412,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0563,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "lerf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0883,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0383,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0427,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "gradcam++",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.0642,
+   "n": 40
+  },
+  {
+   "step": "step2",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 26,
+   "mean_probability_drop": 0.0331,
+   "n": 80
+  },
+  {
+   "step": "step2",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 64,
+   "mean_probability_drop": 0.0624,
+   "n": 80
+  },
+  {
+   "step": "step2",
+   "method": "random",
+   "order": "morf",
+   "cells_blurred": 128,
+   "mean_probability_drop": 0.1518,
+   "n": 80
+  }
+ ]
+}

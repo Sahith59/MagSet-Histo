@@ -1,0 +1,1 @@
+Not an image. Used to test the unsupported-type path.

@@ -1,5 +1,21 @@
 # MagSet-Histo
 
+Give the model **one breast-tissue microscope photo**, at any of the four BreakHis magnifications. Step 1 decides benign or malignant. If malignant, step 2 names ductal, lobular, mucinous or papillary carcinoma. We use the patient split counts of Lang et al. (SPIE 2021), with the held-out 30% cut into 15% validation and 15% test patients, and report the mean of ten shuffles.
+
+| Model (Lang's own image processing) | Five-category accuracy | Benign/malignant accuracy |
+| --- | ---: | ---: |
+| **UNI2-h** | **70.83%** | **92.62%** |
+| **UNI2-h + CONCH** | **70.10%** | **92.51%** |
+| Lang's ResNet-50 + XGBoost, rebuilt on the same patients | 56.51% | 81.71% |
+
+Reading the whole photo instead of Lang's crop raised UNI2-h to 72.32% / 93.18%. Rare carcinoma types remain the limit: each training split has only 3 lobular, 4 papillary and 7 mucinous patients. [Full results, protocol and confidence table](docs/BREAKHIS_ONE_PHOTO_RESULTS.md)
+
+**Application.** A local research app uploads photos one at a time and shows both steps, a confidence score and Grad-CAM heatmaps. Run `app/start.sh` (or `app/run_api.sh`, then `app/run_web.sh`) and open http://localhost:3000. It needs the licensed UNI2-h and CONCH weights and fitted model bundles, which are kept out of this repository. To run it on another computer without the cluster, follow [Run the app on your own computer](app/RUN_LOCALLY.md). [Backend](app/api/README.md) · [Interface](app/web/README.md) · [Interface contract](app/CONTRACT.md). Research use only, not for clinical diagnosis.
+
+## Earlier case-level work (retired as the headline)
+
+The sections below describe the November case-level study, which averaged several photos per case. It is kept for the record.
+
 For Professor Dong’s master’s capstone, we asked whether one model could look at microscope photos from a breast tissue case and answer two questions. Is the tissue benign or malignant? If it is malignant, which of four cancer types does it show? We trained and evaluated our classifier on BreakHis.
 
 **[Download the three-page Word report](https://raw.githubusercontent.com/Sahith59/MagSet-Histo/main/outputs/capstone/BreakHis%20UNI2-h%20Capstone%20Report.docx)** · [Compare the models on the same cases](docs/BREAKHIS_MODEL_COMPARISON.md) · [Read the one-page brief](output/pdf/BreakHis-five-category-brief.pdf)

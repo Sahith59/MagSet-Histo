@@ -1,0 +1,28 @@
+# Direct dependencies of the BreakHis inference service (Python 3.11).
+# Compile the fully pinned requirements.txt with:
+#   uv pip compile requirements.in -o requirements.txt --python-version 3.11
+fastapi==0.115.5
+starlette==0.41.3
+uvicorn==0.34.0
+python-multipart==0.0.20
+pillow==11.1.0
+numpy==1.26.4
+torch==2.6.0
+torchvision==0.21.0
+timm==1.0.15
+safetensors==0.5.3
+# CONCH from the authors' repository, pinned to the commit used on the cluster.
+conch @ git+https://github.com/mahmoodlab/CONCH.git@141cc09c7d4ff33d8eda562bd75169b457f71a62
+# CONCH's own dependencies, pinned to the cluster versions that produced the feature caches.
+transformers==4.51.3
+tokenizers==0.21.4
+huggingface-hub==0.30.2
+ftfy==6.3.1
+regex==2026.11.9
+h5py==3.12.1
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.15.2
+# Tests
+pytest==8.3.4
+httpx==0.28.1
